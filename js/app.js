@@ -16,7 +16,7 @@ import { acciones as accionesMedios, alCambiarMedios, cargarMedios } from './med
 import { acciones as accionesProgreso, alActualizar, pantallaProgreso, usarHoy } from './progreso.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '7';
+const VERSION_APP = '8';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');
@@ -45,7 +45,7 @@ function pie() {
   const estado = listaSinInternet
     ? '<span class="estado-offline listo">✓ Lista para usar sin internet</span>'
     : '<span class="estado-offline">Preparando el modo sin internet…</span>';
-  return `<p class="pie">Mi Plan · versión ${VERSION_APP}<br>${estado}</p>`;
+  return `<p class="pie"><a class="enlace-guia" href="guia.html">📖 Guía de uso</a><br>Mi Plan · versión ${VERSION_APP}<br>${estado}</p>`;
 }
 
 // ---------------------------------------------------------------------

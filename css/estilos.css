@@ -1651,3 +1651,6 @@ body.con-jugador { overflow: hidden; }
   resize: none;
   word-break: break-all;
 }
+
+/* Parte 8 — Enlace a la guía */
+.enlace-guia { display: inline-flex; align-items: center; min-height: 44px; color: #3ea6ff; font-weight: 700; text-decoration: none; }

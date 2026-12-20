@@ -10,13 +10,14 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
 const ARCHIVOS = [
   './',
   'index.html',
+  'guia.html',
   'css/estilos.css',
   'js/app.js',
   'js/avisos.js',

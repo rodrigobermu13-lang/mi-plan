@@ -1,5 +1,7 @@
 # Mi Plan
 
+📖 **Guía de uso:** abrí `guia.html` (en la app: abajo de todo, "Guía de uso").
+
 App web instalable (PWA) para seguir mi plan de alimentación y entrenamiento,
 del 20 de diciembre de 2026 al 14 de febrero de 2027.
 
@@ -69,7 +71,7 @@ La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v7` a `v8`), para
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v8` a `v9`), para
    que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
    nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.
 
