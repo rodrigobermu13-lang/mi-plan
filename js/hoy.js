@@ -12,6 +12,7 @@ import {
   colorDelDia, diaDelPlan, sumarDias, textoAFecha, tituloDelDia,
 } from './plan.js';
 import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
+import { tarjetaAvisos } from './avisos.js';
 import { COLOR_COMIDA, htmlReceta, imagenDeReceta } from './recetario.js';
 import { CUELLO } from './ejercicios.js';
 import { actualizarDia, registroDelDia } from './datos.js';
@@ -367,7 +368,8 @@ export function pantallaHoy(fecha) {
       ${tarjetaInstalar()}
       <h2 class="titulo-seccion">Los primeros días</h2>
       ${filaProximosDias(INICIO, 7)}
-      ${tarjetaRecordatorios()}`;
+      ${tarjetaRecordatorios()}
+    ${tarjetaAvisos()}`;
   }
 
   if (!dia.enPlan) {
@@ -397,7 +399,8 @@ export function pantallaHoy(fecha) {
     ${seccionRacha(fecha)}
     <h2 class="titulo-seccion">Próximos días</h2>
     ${filaProximosDias(sumarDias(fecha, 1), 7) || '<p class="tarjeta">Hoy es el último día del plan.</p>'}
-    ${tarjetaRecordatorios()}`;
+    ${tarjetaRecordatorios()}
+    ${tarjetaAvisos()}`;
 }
 
 // ---------------------------------------------------------------------

@@ -1629,3 +1629,25 @@ body.con-jugador { overflow: hidden; }
 .miniatura > .dibujo { position: absolute; left: 3%; top: 4%; width: 94%; height: 92%; }
 .miniatura > .dibujo-comida { position: absolute; inset: 0; }
 .dibujo-comida .plato { height: 80%; width: auto; max-height: none; }
+
+/* =====================================================================
+   Parte 7 — Avisos
+   ===================================================================== */
+
+.pasos-github { margin: 8px 0 12px; padding-left: 22px; }
+.pasos-github li { margin-bottom: 8px; }
+.pasos-github code, .tarjeta code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; }
+
+.codigo {
+  display: block;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 10px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto-2);
+  font: 13px/1.35 ui-monospace, Menlo, monospace;
+  resize: none;
+  word-break: break-all;
+}

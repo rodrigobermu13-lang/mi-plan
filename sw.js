@@ -10,7 +10,7 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
@@ -19,6 +19,7 @@ const ARCHIVOS = [
   'index.html',
   'css/estilos.css',
   'js/app.js',
+  'js/avisos.js',
   'js/checklist.js',
   'js/compras.js',
   'js/datos.js',
@@ -93,5 +94,37 @@ self.addEventListener('fetch', (evento) => {
 
   evento.respondWith(
     caches.match(pedido, { ignoreSearch: true }).then((guardado) => guardado || fetch(pedido)),
+  );
+});
+
+// 4) Avisos: llegan desde GitHub (ver .github/workflows/avisos.yml)
+self.addEventListener('push', (evento) => {
+  let aviso = { titulo: 'Mi Plan', cuerpo: '', url: './' };
+  try {
+    aviso = { ...aviso, ...evento.data.json() };
+  } catch {
+    if (evento.data) aviso.cuerpo = evento.data.text();
+  }
+  evento.waitUntil(
+    self.registration.showNotification(aviso.titulo, {
+      body: aviso.cuerpo,
+      icon: 'iconos/icono-192.png',
+      badge: 'iconos/icono-192.png',
+      tag: aviso.titulo,
+      data: { url: aviso.url },
+    }),
+  );
+});
+
+// Al tocar el aviso se abre la app (o se trae al frente si ya estaba abierta)
+self.addEventListener('notificationclick', (evento) => {
+  evento.notification.close();
+  const destino = new URL(evento.notification.data?.url || './', self.registration.scope).href;
+  evento.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((v) => v.url.startsWith(self.registration.scope));
+      if (abierta) return abierta.navigate(destino).then((v) => (v || abierta).focus()).catch(() => abierta.focus());
+      return self.clients.openWindow(destino);
+    }),
   );
 });

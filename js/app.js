@@ -11,11 +11,12 @@ import { hoyLocal } from './plan.js';
 import { acciones as accionesHoy, pantallaHoy } from './hoy.js';
 import { acciones as accionesEntrenar, pantallaEntrenar, retomarEntreno } from './entrenar.js';
 import { acciones as accionesRecetas, pantallaRecetas } from './recetario.js';
+import { acciones as accionesAvisos, alCambiarAvisos } from './avisos.js';
 import { acciones as accionesMedios, alCambiarMedios, cargarMedios } from './medios.js';
 import { acciones as accionesProgreso, alActualizar, pantallaProgreso, usarHoy } from './progreso.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '6';
+const VERSION_APP = '7';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');
@@ -91,7 +92,7 @@ function mostrarAvisoDePrueba() {
 // Cada botón tiene data-accion="..." y, si hace falta, data-fecha, etc.
 // ---------------------------------------------------------------------
 
-const ACCIONES = { ...accionesHoy, ...accionesEntrenar, ...accionesRecetas, ...accionesProgreso, ...accionesMedios };
+const ACCIONES = { ...accionesHoy, ...accionesEntrenar, ...accionesRecetas, ...accionesProgreso, ...accionesMedios, ...accionesAvisos };
 const ACCIONES_QUE_GUARDAN = ['marcar', 'agua-mas', 'agua-menos'];
 
 document.addEventListener('click', (evento) => {
@@ -201,6 +202,9 @@ alCambiarMedios(() => {
   refrescarHoja();
 });
 cargarMedios();
+alCambiarAvisos(() => {
+  if (pestanaActual() === 'hoy') mostrar();
+});
 
 mostrarAvisoDePrueba();
 mostrar();

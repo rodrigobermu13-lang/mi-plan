@@ -1,0 +1,47 @@
+# Avisos (notificaciones) de Mi Plan
+#
+# GitHub corre esto solo, en los horarios de abajo (en UTC: Uruguay + 3 horas).
+# Cada aviso sale 5 minutos antes de la hora, porque GitHub a veces se atrasa.
+# Para probar: pestaña Actions → Avisos → Run workflow.
+# Necesita el secreto AVISOS (el código que te da la app).
+
+name: Avisos
+
+on:
+  schedule:
+    - cron: '25 8 * * *'    # 05:25 desayuno
+    - cron: '25 15 * * *'   # 12:25 almuerzo
+    - cron: '25 19 * * *'   # 16:25 merienda
+    - cron: '55 20 * * *'   # 17:55 entrenamiento (solo días que entrenás)
+    - cron: '55 21 * * *'   # 18:55 cena (días de descanso)
+    - cron: '45 22 * * *'   # 19:45 cena (días que entrenás)
+    - cron: '55 22 * * *'   # 19:55 cuello y columna
+    - cron: '25 23 * * *'   # 20:25 a dormir
+  workflow_dispatch:
+    inputs:
+      aviso:
+        description: 'Qué aviso mandar'
+        type: choice
+        default: prueba
+        options: [prueba, desayuno, almuerzo, merienda, entrenamiento, cena-descanso, cena-entreno, cuello, dormir]
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar web-push
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Mandar el aviso
+        run: node herramientas/enviar-aviso.mjs
+        env:
+          AVISOS: ${{ secrets.AVISOS }}
+          HORARIO: ${{ github.event.schedule }}
+          AVISO_MANUAL: ${{ inputs.aviso }}
