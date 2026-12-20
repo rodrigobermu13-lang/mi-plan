@@ -16,6 +16,8 @@ import {
   COLOR_TEST, FASES, FIN, HORARIOS, INICIO, SESIONES, diaDelPlan, sumarDias, tituloDelDia,
 } from './plan.js';
 import { registroDelDia } from './datos.js';
+import { dibujoDePaso, dibujoDeTest, dibujoEjercicio } from './dibujos.js';
+import { botonesMedio, htmlMedio } from './medios.js';
 import { tarjetaDelDia } from './hoy.js';
 import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, refrescarHoja } from './util.js';
 import {
@@ -37,11 +39,14 @@ let dolorAbierto = null; // lo que muestra la hoja de "Me duele"
 // Pedacitos de pantalla
 // ---------------------------------------------------------------------
 
-function miniatura(emoji, color, { insignia, etiqueta, clase = '' } = {}) {
+// La imagen de arriba: tu foto o video si pusiste uno, si no el dibujo, si no el emoji
+function miniatura(emoji, color, { insignia, etiqueta, clase = '', dibujo = null, clave = null } = {}) {
+  const imagen = (clave && htmlMedio(clave)) || (dibujo && dibujoEjercicio(dibujo))
+    || `<span class="emoji-grande" aria-hidden="true">${emoji}</span>`;
   return `
     <div class="miniatura ${clase}" style="--color:${color}">
+      ${imagen}
       ${etiqueta ? `<span class="etiqueta">${etiqueta}</span>` : ''}
-      <span class="emoji-grande" aria-hidden="true">${emoji}</span>
       ${insignia ? `<span class="insignia">${insignia}</span>` : ''}
     </div>`;
 }
@@ -96,7 +101,7 @@ function filaEjercicio(id, fecha, version, tachado = false) {
   return `
     <li>
       <button type="button" class="fila-ejercicio ${tachado ? 'tachado' : ''}" data-accion="ver-ejercicio" data-ejercicio="${id}" data-version="${version}">
-        ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-chica' })}
+        ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-chica', dibujo: id, clave: `ejercicio:${id}` })}
         <span class="fila-textos">
           <span class="fila-nombre">${ejercicio.nombre}</span>
           <span class="fila-objetivo">${tachado ? 'En pausa por dolor' : E.textoObjetivo(id, version)}</span>
@@ -300,7 +305,7 @@ function tarjetaCuello(fecha) {
   return `
     <h2 class="titulo-seccion">Cuello y columna</h2>
     <div class="tarjeta-video">
-      ${miniatura('🧘', COLOR_CUELLO, { insignia: '5 MIN', etiqueta: `Todas las noches · ${HORARIOS.cuello}` })}
+      ${miniatura('🧘', COLOR_CUELLO, { insignia: '5 MIN', etiqueta: `Todas las noches · ${HORARIOS.cuello}`, dibujo: 'gato-vaca' })}
       <div class="info">
         <h3>${CUELLO.nombre}${hecha ? ' <span class="ok">✓ Hecha hoy</span>' : ''}</h3>
         <p>${CUELLO.pasos.length} ejercicios suaves, guiados uno por uno, con cronómetro donde hace falta.</p>
@@ -405,7 +410,8 @@ function htmlEjercicio(id, version, fecha) {
     SESIONES_DE_EJERCICIOS[l].bloques.some((b) => b.ejercicios?.includes(id)))]?.color || '#555';
   return `
     <article class="receta">
-      ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-receta' })}
+      ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-receta', dibujo: id, clave: `ejercicio:${id}` })}
+      ${botonesMedio(`ejercicio:${id}`, ejercicio.nombre)}
       <h3>${ejercicio.nombre}</h3>
       <p class="rinde">${E.textoObjetivo(id, version)}${ejercicio.ritmo ? ` · ${ejercicio.ritmo}` : ''}</p>
       <h4>Cómo se hace</h4>
@@ -766,7 +772,7 @@ function cuerpoSerie(paso) {
   const entrada = htmlEntrada(paso, ejercicio.medida, rango[1]);
   return `
     <p class="paso-grupo">${grupo}</p>
-    ${miniatura(ejercicio.emoji, colorDePaso(paso), { insignia: queLado, etiqueta: version === 'dificil' ? '🔥 Más difícil' : '', clase: 'miniatura-paso' })}
+    ${miniatura(ejercicio.emoji, colorDePaso(paso), { insignia: queLado, etiqueta: version === 'dificil' ? '🔥 Más difícil' : '', clase: 'miniatura-paso', dibujo: id, clave: `ejercicio:${id}` })}
     <h2 class="paso-titulo" tabindex="-1">${ejercicio.nombre}</h2>
     <p class="paso-objetivo">${queLado ? `<strong>${queLado}</strong> · ` : ''}${textoRango(rango, ejercicio.medida)}</p>
     ${ejercicio.ritmo ? `<p class="paso-detalle">⏱ ${ejercicio.ritmo}</p>` : ''}
@@ -796,7 +802,7 @@ function cuerpoTest(paso) {
     : '';
   return `
     <p class="paso-grupo">Test ${paso.numero} de ${paso.total}</p>
-    ${miniatura(test.emoji, COLOR_TEST, { insignia: 'TEST', clase: 'miniatura-paso' })}
+    ${miniatura(test.emoji, COLOR_TEST, { insignia: 'TEST', clase: 'miniatura-paso', dibujo: dibujoDeTest(test.id), clave: test.ejercicio ? `ejercicio:${test.ejercicio}` : null })}
     <h2 class="paso-titulo" tabindex="-1">${test.nombre}</h2>
     <p class="paso-objetivo">${test.detalle}</p>
     <p class="paso-anterior">${anterior ? `La vez anterior (${fechaCorta(anterior.fecha)}): <strong>${anterior.valor} ${unidad(test.medida)}</strong>${anterior.modo ? ` (${anterior.modo})` : ''}` : 'Primera vez: este es tu punto de partida.'}</p>
@@ -830,7 +836,7 @@ function cuerpoCuenta(paso, { grupo, titulo, emoji, detalle, tecnica, insignia, 
   }
   return `
     <p class="paso-grupo">${grupo}</p>
-    ${miniatura(emoji, colorDePaso(paso), { insignia, clase: 'miniatura-paso' })}
+    ${miniatura(emoji, colorDePaso(paso), { insignia, clase: 'miniatura-paso', dibujo: dibujoDePaso(titulo) })}
     <h2 class="paso-titulo" tabindex="-1">${titulo}</h2>
     ${detalle ? `<p class="paso-objetivo">${detalle}</p>` : ''}
     ${tecnica ? `<p class="paso-tecnica">${tecnica}</p>` : ''}

@@ -1562,3 +1562,70 @@ body.con-jugador { overflow: hidden; }
 .foto-grande { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 12px; margin-bottom: 16px; }
 
 .enlace-chico { display: block; margin-top: 10px; text-align: center; color: var(--texto-2); font-size: 15px; }
+
+/* =====================================================================
+   Parte 6 — Dibujos y tus propias fotos o videos
+   ===================================================================== */
+
+/* Muñequito de palitos */
+.dibujo { width: 100%; height: 100%; overflow: visible; }
+.dibujo .tronco { stroke: #fff; stroke-width: 5; stroke-linecap: round; fill: none; }
+.dibujo .cuello { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
+.dibujo .miembro { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.dibujo .lejos { opacity: 0.45; }
+.dibujo .cabeza { fill: #fff; }
+.dibujo .nariz { fill: #222; }
+.dibujo .piso { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
+.dibujo .cosa { fill: rgba(255, 255, 255, 0.85); }
+.dibujo .cosa-linea { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.dibujo .cosa-gruesa { stroke: rgba(255, 255, 255, 0.6); stroke-width: 3; stroke-linecap: round; }
+.dibujo .flecha { stroke: #fff; stroke-width: 1.6; fill: none; }
+
+/* Dos posiciones que se turnan, como un video cortito */
+.con-movimiento .cuadro-1 { animation: cuadro-b 2.4s steps(1, end) infinite; }
+.con-movimiento .cuadro-0 { animation: cuadro-a 2.4s steps(1, end) infinite; }
+@keyframes cuadro-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes cuadro-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .con-movimiento .cuadro-0 { animation: none; opacity: 0.35; }
+  .con-movimiento .cuadro-1 { animation: none; opacity: 1; }
+}
+
+.miniatura-chica .dibujo .tronco { stroke-width: 6; }
+.miniatura-chica .dibujo .miembro { stroke-width: 4.5; }
+
+/* Plato de comida */
+.dibujo-comida { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.dibujo-comida .plato {
+  display: grid;
+  place-items: center;
+  width: 58%;
+  max-height: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f4f1ea 0 56%, #dcd6ca 57% 62%, #f4f1ea 63%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+.dibujo-comida.sin-plato .plato { background: none; box-shadow: none; }
+.dibujo-comida .comida-principal { font-size: 2.6em; line-height: 1; }
+.dibujo-comida .ingrediente-suelto { position: absolute; font-size: 1.25em; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+.dibujo-comida .suelto-0 { left: 9%; top: 14%; }
+.dibujo-comida .suelto-1 { right: 9%; top: 14%; }
+.dibujo-comida .suelto-2 { right: 11%; bottom: 14%; }
+
+.miniatura { font-size: 26px; }
+.miniatura-receta { font-size: 34px; }
+.miniatura-comida, .tarjeta-receta .miniatura, .mini-dia .miniatura { font-size: 18px; }
+
+/* Tu foto o video */
+.medio-propio { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.botones-medio { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.botones-medio .boton { flex: 1 1 150px; }
+.botones-medio + .chico:empty { display: none; }
+
+/* El dibujo ocupa toda la miniatura, sin salirse (sirve para cualquier alto) */
+.miniatura > .dibujo { position: absolute; left: 3%; top: 4%; width: 94%; height: 92%; }
+.miniatura > .dibujo-comida { position: absolute; inset: 0; }
+.dibujo-comida .plato { height: 80%; width: auto; max-height: none; }

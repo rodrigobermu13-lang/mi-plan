@@ -21,6 +21,8 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/recetario.js` | La pestaña Recetas: tarjetas, "¿Qué tengo en casa?" y lista de compras. También dibuja cada receta. |
 | `js/progreso.js` | La pestaña Progreso: entrenamientos hechos, tests con gráfico, cintura, fotos y copia de seguridad. |
 | `js/fotos.js` | Guarda las fotos en el celular (IndexedDB) y las achica a 1280 px. |
+| `js/dibujos.js` | Dibujos simples hechos para la app: muñequito de palitos para cada ejercicio (2 posiciones que se turnan) y un plato para cada receta. No usan imágenes de nadie. |
+| `js/medios.js` | Tu propia foto o video para cada ejercicio y receta (reemplaza al dibujo). |
 | `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
 | `js/compras.js` | La lista de compras semanal tal cual el plan (los panchos, solo las semanas que hay). |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
@@ -64,6 +66,13 @@ La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v5` a `v6`), para
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v6` a `v7`), para
    que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
    nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.
+
+## Imágenes y créditos
+
+- Los dibujos de ejercicios y platos están hechos con código para esta app (sin derechos de terceros).
+- Los emojis son los del sistema del celular.
+- Las fotos y videos que ponés vos quedan solo en tu celular.
+- Si más adelante se suman fotos de bancos gratuitos (por ejemplo Pixabay), cada una va a llevar el nombre del autor y el link a la foto.

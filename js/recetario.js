@@ -15,6 +15,8 @@ import {
   destacharSemana, diasDeLaSemana, listaDeLaSemana, semanaDeFecha, tacharItem, tachadosDeLaSemana,
 } from './compras.js';
 import { abrirHoja, fechaCorta, mesCorto } from './util.js';
+import { dibujoComida } from './dibujos.js';
+import { botonesMedio, htmlMedio } from './medios.js';
 
 export const COLOR_COMIDA = {
   desayuno: '#f6b93b',
@@ -78,6 +80,11 @@ function htmlEnCasa(id) {
     : '<p class="en-casa-aviso en-casa-ok">🏠 Con lo que marcaste en casa, tenés todo para hacerla.</p>';
 }
 
+// La imagen de una receta: tu foto o video si pusiste uno; si no, el dibujo del plato
+export function imagenDeReceta(id) {
+  return htmlMedio(`receta:${id}`) || dibujoComida(id, RECETAS[id].emoji);
+}
+
 export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
   const receta = RECETAS[id];
   if (receta.tipo === 'guia') return htmlGuiaDelPlato();
@@ -85,8 +92,9 @@ export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
   return `
     <article class="receta">
       <div class="miniatura miniatura-receta" style="--color:${color}">
-        <span class="emoji-grande" aria-hidden="true">${receta.emoji}</span>
+        ${imagenDeReceta(id)}
       </div>
+      ${botonesMedio(`receta:${id}`, receta.nombre)}
       <h3>${receta.nombre}</h3>
       ${receta.rinde ? `<p class="rinde">${receta.rinde}</p>` : ''}
       ${htmlEnCasa(id)}
@@ -132,7 +140,7 @@ function tarjetaReceta(id, { proxima, hoy, puede = false, falta = null }) {
     <li>
       <button type="button" class="tarjeta-receta" data-accion="ver-receta" data-receta="${id}">
         <span class="miniatura" style="--color:${colorDeReceta(receta)}">
-          <span class="emoji-grande" aria-hidden="true">${receta.emoji}</span>
+          ${imagenDeReceta(id)}
           ${puede ? '<span class="etiqueta etiqueta-ok">✓ Tenés todo</span>' : ''}
           <span class="insignia">${TIPO_CORTO[receta.tipo]}</span>
         </span>
@@ -154,7 +162,7 @@ function filaDeHoy(hoy) {
     return `
       <button type="button" class="mini-dia" data-accion="ver-receta" data-receta="${id}">
         <span class="miniatura" style="--color:${COLOR_COMIDA[comida.tipo]}">
-          <span class="emoji-grande" aria-hidden="true">${receta.emoji}</span>
+          ${imagenDeReceta(id)}
           <span class="insignia">${comida.hora}</span>
         </span>
         <span class="texto"><strong>${NOMBRES_DE_COMIDA[comida.tipo]}</strong><span>${comida.texto}</span></span>

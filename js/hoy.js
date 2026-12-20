@@ -12,8 +12,7 @@ import {
   colorDelDia, diaDelPlan, sumarDias, textoAFecha, tituloDelDia,
 } from './plan.js';
 import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
-import { RECETAS } from './recetas.js';
-import { COLOR_COMIDA, htmlReceta } from './recetario.js';
+import { COLOR_COMIDA, htmlReceta, imagenDeReceta } from './recetario.js';
 import { CUELLO } from './ejercicios.js';
 import { actualizarDia, registroDelDia } from './datos.js';
 import { avisosPendientes } from './entrenos.js';
@@ -101,10 +100,9 @@ function filaProximosDias(desde, cantidad) {
 // ---------------------------------------------------------------------
 
 function miniaturaDeComida(comida) {
-  const receta = RECETAS[comida.recetas[0]];
   return `
     <span class="miniatura miniatura-comida" style="--color:${COLOR_COMIDA[comida.tipo]}">
-      <span class="emoji-grande" aria-hidden="true">${receta.emoji}</span>
+      ${imagenDeReceta(comida.recetas[0])}
       <span class="insignia">${comida.hora}</span>
     </span>`;
 }
