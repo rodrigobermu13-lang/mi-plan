@@ -10,9 +10,10 @@
 import { hoyLocal } from './plan.js';
 import { acciones as accionesHoy, pantallaHoy } from './hoy.js';
 import { acciones as accionesEntrenar, pantallaEntrenar, retomarEntreno } from './entrenar.js';
+import { acciones as accionesRecetas, pantallaRecetas } from './recetario.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '3';
+const VERSION_APP = '4';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');
@@ -48,23 +49,6 @@ function pie() {
 // Las pestañas que todavía no están (adelanto de lo que viene)
 // ---------------------------------------------------------------------
 
-function pantallaRecetas() {
-  return `
-    <section class="encabezado-dia"><h1 class="fecha-grande">Recetas</h1></section>
-    <div class="tarjeta">
-      <p>Mientras tanto, las recetas de cada comida ya se ven en <a href="#hoy">Hoy</a>: tocá cualquier comida.</p>
-    </div>
-    <h2 class="titulo-seccion">Lo que viene</h2>
-    <div class="proximamente">
-      <strong>Llega en la Parte 4:</strong>
-      <ul>
-        <li>Todas las recetas, con foto, cantidades en tazas y cucharadas, y pasos numerados.</li>
-        <li>Filtro "¿Qué tengo en casa?".</li>
-        <li>Lista de compras de la semana, para ir tachando.</li>
-      </ul>
-    </div>`;
-}
-
 function pantallaProgreso() {
   return `
     <section class="encabezado-dia"><h1 class="fecha-grande">Progreso</h1></section>
@@ -94,7 +78,7 @@ function pantallaProgreso() {
 const PANTALLAS = {
   hoy: () => pantallaHoy(hoy()),
   entrenar: () => pantallaEntrenar(hoy()),
-  recetas: pantallaRecetas,
+  recetas: () => pantallaRecetas(hoy()),
   progreso: pantallaProgreso,
 };
 
@@ -131,7 +115,7 @@ function mostrarAvisoDePrueba() {
 // Cada botón tiene data-accion="..." y, si hace falta, data-fecha, etc.
 // ---------------------------------------------------------------------
 
-const ACCIONES = { ...accionesHoy, ...accionesEntrenar };
+const ACCIONES = { ...accionesHoy, ...accionesEntrenar, ...accionesRecetas };
 const ACCIONES_QUE_GUARDAN = ['marcar', 'agua-mas', 'agua-menos'];
 
 document.addEventListener('click', (evento) => {
@@ -143,16 +127,11 @@ document.addEventListener('click', (evento) => {
 
   const resultado = accion({ ...boton.dataset }, hoy());
 
-  if (resultado === 'redibujar') {
-    mostrar();
-    refrescarHoja();
-    return;
-  }
-
-  if (ACCIONES_QUE_GUARDAN.includes(boton.dataset.accion)) {
+  if (resultado === 'redibujar' || ACCIONES_QUE_GUARDAN.includes(boton.dataset.accion)) {
     // Después de redibujar, el foco vuelve al mismo botón
-    const selector = `[data-accion="${boton.dataset.accion}"][data-fecha="${boton.dataset.fecha}"]` +
-      (boton.dataset.item ? `[data-item="${boton.dataset.item}"]` : '');
+    const selector = Object.entries(boton.dataset)
+      .map(([clave, valor]) => `[data-${clave.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}="${CSS.escape(valor)}"]`)
+      .join('');
     const estabaEnLaHoja = Boolean(boton.closest('#hoja'));
     mostrar();
     refrescarHoja();

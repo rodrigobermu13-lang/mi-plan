@@ -12,7 +12,8 @@ import {
   colorDelDia, diaDelPlan, sumarDias, textoAFecha, tituloDelDia,
 } from './plan.js';
 import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
-import { GUIA_DEL_PLATO, RECETAS } from './recetas.js';
+import { RECETAS } from './recetas.js';
+import { COLOR_COMIDA, htmlReceta } from './recetario.js';
 import { CUELLO } from './ejercicios.js';
 import { actualizarDia, registroDelDia } from './datos.js';
 import { avisosPendientes } from './entrenos.js';
@@ -37,12 +38,6 @@ const CRUZ = (media) =>
      <path d="M8 9 Q19 19 32 32"/>${media ? '' : '<path d="M32 8 Q20 21 8 32"/>'}
    </svg>`;
 
-const COLOR_COMIDA = {
-  desayuno: '#f6b93b',
-  almuerzo: '#ff7a45',
-  merienda: '#ff6b9d',
-  cena: '#7c6cf2',
-};
 
 // ---------------------------------------------------------------------
 // Tarjeta de la sesión del día (estilo video de YouTube)
@@ -136,48 +131,8 @@ function listaDeComidas(fecha) {
 }
 
 // ---------------------------------------------------------------------
-// Recetas (se ven en la hoja que sube desde abajo)
+// Una comida (se ve en la hoja que sube desde abajo)
 // ---------------------------------------------------------------------
-
-function htmlIngredientes(ingredientes) {
-  if (!ingredientes.length) return '';
-  const grupos = typeof ingredientes[0] === 'string' ? [{ titulo: null, items: ingredientes }] : ingredientes;
-  return `
-    <h4>Ingredientes</h4>
-    ${grupos.map((g) => `${g.titulo ? `<p class="subgrupo">${g.titulo}</p>` : ''}
-      <ul class="ingredientes">${g.items.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}`;
-}
-
-function htmlGuiaDelPlato() {
-  return `
-    <div class="guia-plato">
-      <h4>Cómo armar el plato</h4>
-      <ul class="ingredientes">${GUIA_DEL_PLATO.map((linea) => `<li>${linea}</li>`).join('')}</ul>
-      <p class="nota-chica">${RECETAS['guia-plato'].nota}</p>
-    </div>`;
-}
-
-function colorDeReceta(receta) {
-  return COLOR_COMIDA[receta.tipo] || COLOR_COMIDA.almuerzo;
-}
-
-function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
-  const receta = RECETAS[id];
-  if (receta.tipo === 'guia') return htmlGuiaDelPlato();
-  const base = receta.basadaEn ? RECETAS[receta.basadaEn] : null;
-  return `
-    <article class="receta">
-      <div class="miniatura miniatura-receta" style="--color:${color}">
-        <span class="emoji-grande" aria-hidden="true">${receta.emoji}</span>
-      </div>
-      <h3>${receta.nombre}</h3>
-      ${receta.rinde ? `<p class="rinde">${receta.rinde}</p>` : ''}
-      ${htmlIngredientes(receta.ingredientes)}
-      ${receta.pasos.length ? `<h4>Pasos</h4><ol class="pasos">${receta.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>` : ''}
-      ${receta.nota ? `<p class="nota">${receta.nota}</p>` : ''}
-      ${base ? `<button type="button" class="boton boton-chico" data-accion="ver-receta" data-receta="${receta.basadaEn}">Ver la receta de ${base.nombre.toLowerCase()}</button>` : ''}
-    </article>`;
-}
 
 function abrirComida(fecha, tipo) {
   abrirHoja(`${NOMBRES_DE_COMIDA[tipo]} · ${fechaCorta(fecha)}`, () => {
@@ -466,9 +421,6 @@ export const acciones = {
   },
   'ver-comida'({ fecha, tipo }) {
     abrirComida(fecha, tipo);
-  },
-  'ver-receta'({ receta }) {
-    abrirHoja(RECETAS[receta].nombre, () => htmlReceta(receta));
   },
   'ver-cuello'() {
     abrirCuello();

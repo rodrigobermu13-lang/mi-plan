@@ -77,7 +77,7 @@ export const FASES = {
   },
 };
 
-const SEMANAS = [
+export const SEMANAS = [
   { numero: 1, desde: '2026-12-20', hasta: '2026-12-26', fase: 'normal' },
   { numero: 2, desde: '2026-12-27', hasta: '2027-01-03', fase: 'normal' },
   { numero: 3, desde: '2027-01-04', hasta: '2027-01-10', fase: 'normal' },

@@ -18,6 +18,9 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/hoy.js` | La pestaña Hoy: sesión, comidas, checklist, racha y recordatorios. |
 | `js/menu.js` | Qué se come cada día (la agenda y cómo se repite desde el 4 de enero). |
 | `js/recetas.js` | Todas las recetas, tal cual el plan. |
+| `js/recetario.js` | La pestaña Recetas: tarjetas, "¿Qué tengo en casa?" y lista de compras. También dibuja cada receta. |
+| `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
+| `js/compras.js` | La lista de compras semanal tal cual el plan (los panchos, solo las semanas que hay). |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
 | `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
 | `js/ejercicios.js` | Todos los ejercicios, las 3 sesiones, los tests, el calentamiento y el cuello, tal cual el plan. |
@@ -47,11 +50,13 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 | `mi-plan:dolor:v1` | Los avisos de "Me duele" y la pausa del bloque de antebrazos. |
 | `mi-plan:entreno-activo:v1` y `mi-plan:cuello-activo:v1` | El entrenamiento a medio hacer, para seguir si se cierra la app. |
 | `mi-plan:ajustes:v1` | Si los pitidos están prendidos o apagados. |
+| `mi-plan:en-casa:v1` | Los ingredientes que marcaste en "¿Qué tengo en casa?". |
+| `mi-plan:compras:v1` | Lo que tachaste en la lista de compras de cada semana. |
 
 ## Cuando se cambia algo
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v3` a `v4`), para
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v4` a `v5`), para
    que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
    nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.
