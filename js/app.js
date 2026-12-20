@@ -11,9 +11,10 @@ import { hoyLocal } from './plan.js';
 import { acciones as accionesHoy, pantallaHoy } from './hoy.js';
 import { acciones as accionesEntrenar, pantallaEntrenar, retomarEntreno } from './entrenar.js';
 import { acciones as accionesRecetas, pantallaRecetas } from './recetario.js';
+import { acciones as accionesProgreso, alActualizar, pantallaProgreso, usarHoy } from './progreso.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '4';
+const VERSION_APP = '5';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');
@@ -46,32 +47,6 @@ function pie() {
 }
 
 // ---------------------------------------------------------------------
-// Las pestañas que todavía no están (adelanto de lo que viene)
-// ---------------------------------------------------------------------
-
-function pantallaProgreso() {
-  return `
-    <section class="encabezado-dia"><h1 class="fecha-grande">Progreso</h1></section>
-    <h2 class="titulo-seccion">Días de test</h2>
-    <div class="tarjeta">
-      <ul class="lista-horarios">
-        <li><span class="hora">20/12</span><span>Test inicial (con la sesión A)</span></li>
-        <li><span class="hora">3/1</span><span>Test de las 2 semanas</span></li>
-        <li><span class="hora">14/2</span><span>Test final, cintura y fotos</span></li>
-      </ul>
-    </div>
-    <h2 class="titulo-seccion">Lo que viene</h2>
-    <div class="proximamente">
-      <strong>Llega en la Parte 5:</strong>
-      <ul>
-        <li>Anotar los tests, la cintura y las fotos.</li>
-        <li>Un gráfico simple de cómo vas mejorando.</li>
-        <li>Copia de seguridad de tus datos.</li>
-      </ul>
-    </div>`;
-}
-
-// ---------------------------------------------------------------------
 // Cambiar de pestaña
 // ---------------------------------------------------------------------
 
@@ -79,7 +54,7 @@ const PANTALLAS = {
   hoy: () => pantallaHoy(hoy()),
   entrenar: () => pantallaEntrenar(hoy()),
   recetas: () => pantallaRecetas(hoy()),
-  progreso: pantallaProgreso,
+  progreso: () => pantallaProgreso(hoy()),
 };
 
 function pestanaActual() {
@@ -115,7 +90,7 @@ function mostrarAvisoDePrueba() {
 // Cada botón tiene data-accion="..." y, si hace falta, data-fecha, etc.
 // ---------------------------------------------------------------------
 
-const ACCIONES = { ...accionesHoy, ...accionesEntrenar, ...accionesRecetas };
+const ACCIONES = { ...accionesHoy, ...accionesEntrenar, ...accionesRecetas, ...accionesProgreso };
 const ACCIONES_QUE_GUARDAN = ['marcar', 'agua-mas', 'agua-menos'];
 
 document.addEventListener('click', (evento) => {
@@ -209,6 +184,14 @@ document.addEventListener('visibilitychange', () => {
     fechaMostrada = hoy();
     mostrar();
   }
+});
+
+// La pestaña Progreso carga las fotos de a poco: cuando están, se redibuja
+usarHoy(hoy);
+alActualizar(() => {
+  if (pestanaActual() !== 'progreso') return;
+  mostrar();
+  refrescarHoja();
 });
 
 mostrarAvisoDePrueba();

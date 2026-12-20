@@ -114,6 +114,16 @@ export function guardarTest(fecha, id, valor, modo) {
   tests.guardar(todo);
 }
 
+// Borra un resultado (cuando lo dejás vacío en Progreso)
+export function borrarTest(fecha, id) {
+  const todo = tests.leer();
+  if (!todo[fecha]) return;
+  delete todo[fecha][id];
+  delete todo[fecha][`${id}Modo`];
+  if (Object.keys(todo[fecha]).length === 0) delete todo[fecha];
+  tests.guardar(todo);
+}
+
 // ---------------------------------------------------------------------
 // "Me duele" y la pausa del bloque de antebrazos
 // ---------------------------------------------------------------------

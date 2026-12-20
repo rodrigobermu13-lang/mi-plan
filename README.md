@@ -19,6 +19,8 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/menu.js` | Qué se come cada día (la agenda y cómo se repite desde el 4 de enero). |
 | `js/recetas.js` | Todas las recetas, tal cual el plan. |
 | `js/recetario.js` | La pestaña Recetas: tarjetas, "¿Qué tengo en casa?" y lista de compras. También dibuja cada receta. |
+| `js/progreso.js` | La pestaña Progreso: entrenamientos hechos, tests con gráfico, cintura, fotos y copia de seguridad. |
+| `js/fotos.js` | Guarda las fotos en el celular (IndexedDB) y las achica a 1280 px. |
 | `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
 | `js/compras.js` | La lista de compras semanal tal cual el plan (los panchos, solo las semanas que hay). |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
@@ -52,11 +54,16 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 | `mi-plan:ajustes:v1` | Si los pitidos están prendidos o apagados. |
 | `mi-plan:en-casa:v1` | Los ingredientes que marcaste en "¿Qué tengo en casa?". |
 | `mi-plan:compras:v1` | Lo que tachaste en la lista de compras de cada semana. |
+| `mi-plan:cintura:v1` | Las medidas de cintura (centímetros por día). |
+
+Las fotos no van en localStorage (pesan mucho): van a IndexedDB, en la base `mi-plan` (almacén `fotos-progreso`; el almacén `medios` queda para tus fotos y videos de ejercicios y recetas).
+
+La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json` con todas las claves `mi-plan:*` y las fotos. Al recuperarla, reemplaza todo lo que hay y recarga la app.
 
 ## Cuando se cambia algo
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v4` a `v5`), para
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v5` a `v6`), para
    que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
    nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.

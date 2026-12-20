@@ -1421,3 +1421,144 @@ body.con-jugador { overflow: hidden; }
 
 /* Al saltar a una sección, que no quede tapada por la barra de arriba */
 .titulo-seccion { scroll-margin-top: calc(env(safe-area-inset-top) + 76px); }
+
+/* =====================================================================
+   Parte 5 — Progreso
+   ===================================================================== */
+
+.nota-chica.arriba { margin: -4px 16px 12px; }
+
+.numero-heroe {
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0 0 8px !important;
+}
+
+.numero-heroe span { font-size: 24px; font-weight: 700; color: var(--texto-2); }
+
+.lista-tests { display: flex; flex-direction: column; gap: 12px; }
+
+.tarjeta-test h3 { font-size: 19px; margin-bottom: 6px; }
+.tarjeta-test h3 .unidad { font-size: 15px; font-weight: 400; color: var(--texto-2); }
+
+.grafico { display: block; width: 100%; height: auto; margin: 4px 0 8px; overflow: visible; }
+.grafico .eje { fill: var(--texto-2); font-size: 14px; }
+.grafico .valor { fill: var(--texto); font-size: 16px; font-weight: 700; }
+.grafico .linea-base { stroke: #4a4a4a; stroke-width: 1; }
+.grafico .grilla { stroke: #333; stroke-width: 1; }
+
+.tarjeta-acciones { margin-top: 12px; }
+.fila-botones.envolver { flex-wrap: wrap; }
+.fila-botones.envolver .boton { flex: 1 1 140px; }
+
+.tabla-scroll { overflow-x: auto; margin-top: 8px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabla th, .tabla td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tabla thead th { color: var(--texto-2); font-weight: 600; }
+
+/* Formularios (tests y cintura) */
+.campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+.campo > label { font-weight: 700; }
+
+.campo-numero { display: flex; align-items: center; gap: 10px; }
+.campo-numero span { color: var(--texto-2); }
+
+.campo-numero input,
+.campo-fecha {
+  width: 140px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.campo-fecha { width: 100%; max-width: 240px; font-size: 18px; }
+.campo-numero input:focus,
+.campo-fecha:focus { outline: none; border-color: #3ea6ff; }
+
+.radios { display: flex; gap: 8px; border: 0; padding: 0; margin: 8px 0 0; }
+
+.chip-radio {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--borde);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip-radio input { width: 20px; height: 20px; accent-color: #ff8a3d; margin: 0; }
+.chip-radio:has(input:checked) { border-color: #ff8a3d; background: #4a1d0f; color: #ffb58a; }
+.chip-radio:has(input:focus-visible) { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+
+.error { color: #ff8f8a; font-weight: 600; margin: 0 0 8px; }
+.error:empty { display: none; }
+
+.form-cintura { margin-top: 16px; }
+
+.lista-medidas { list-style: none; margin: 16px 0 0; padding: 0; }
+.lista-medidas li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--borde);
+}
+.lista-medidas li > span:first-child { flex: 1; }
+
+/* Archivos (fotos y copia): una etiqueta que parece botón */
+.boton-archivo { position: relative; margin-top: 4px; }
+.boton-archivo:focus-within { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+
+/* Fotos */
+.grupo-fotos { margin-top: 18px; }
+.grupo-fotos h3 { font-size: 17px; margin-bottom: 8px; }
+.par-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.foto-miniatura,
+.foto-vacia {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.foto-miniatura { padding: 0; border: 0; background: var(--superficie-2); cursor: pointer; }
+.foto-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-miniatura span {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.foto-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--borde);
+  color: var(--texto-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.foto-grande { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 12px; margin-bottom: 16px; }
+
+.enlace-chico { display: block; margin-top: 10px; text-align: center; color: var(--texto-2); font-size: 15px; }
