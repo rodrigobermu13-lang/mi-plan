@@ -10,7 +10,7 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
@@ -19,7 +19,14 @@ const ARCHIVOS = [
   'index.html',
   'css/estilos.css',
   'js/app.js',
+  'js/checklist.js',
+  'js/datos.js',
+  'js/ejercicios.js',
+  'js/hoy.js',
+  'js/menu.js',
   'js/plan.js',
+  'js/recetas.js',
+  'js/util.js',
   'manifest.webmanifest',
   'recordatorios.ics',
   'iconos/apple-touch-icon.png',

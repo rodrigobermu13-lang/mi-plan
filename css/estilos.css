@@ -362,6 +362,501 @@ details.desplegable summary {
 
 .estado-offline.listo { color: var(--ok); }
 
+/* ---------- Comidas del día ---------- */
+
+.lista-comidas {
+  list-style: none;
+  margin: 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.comida {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comida:active { opacity: 0.8; }
+
+.miniatura-comida {
+  border-radius: 12px;
+}
+
+.emoji-grande {
+  font-size: 48px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+.comida-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.comida-tipo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+
+.comida-tipo .ok { color: var(--ok); }
+
+.comida-nombre {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.comida-ver {
+  font-size: 15px;
+  color: #3ea6ff;
+  font-weight: 600;
+}
+
+.comida.hecha .miniatura-comida { opacity: 0.55; }
+
+.nota-chica {
+  margin: 12px 16px 0;
+  font-size: 15px;
+  color: var(--texto-2);
+}
+
+.nota-chica.centrada { text-align: center; }
+
+/* ---------- Checklist ---------- */
+
+.checklist {
+  margin: 0 16px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  overflow: hidden;
+}
+
+.checklist.completo { box-shadow: inset 0 0 0 2px var(--ok); }
+
+.checklist-cabecera {
+  padding: 16px 16px 12px;
+  font-weight: 700;
+}
+
+.checklist.completo .checklist-cabecera { color: var(--ok); }
+
+.barra-progreso {
+  margin-top: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #333;
+  overflow: hidden;
+}
+
+.barra-progreso span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+  transition: width 0.25s ease;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item { border-top: 1px solid #2c2c2c; }
+
+.item-fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.item-fila:active { background: #2a2a2a; }
+
+.item-emoji {
+  font-size: 28px;
+  width: 36px;
+  text-align: center;
+  flex: none;
+}
+
+.item-textos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-nombre { font-size: 18px; font-weight: 600; }
+
+.item-detalle {
+  font-size: 15px;
+  color: var(--texto-2);
+  line-height: 1.3;
+}
+
+.tilde {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #5a5a5a;
+}
+
+.tilde svg { width: 24px; height: 24px; fill: #0f0f0f; }
+
+.item.hecho .tilde { background: var(--ok); border-color: var(--ok); }
+.item.hecho .item-nombre { color: var(--texto-2); }
+
+.item-extra {
+  display: block;
+  margin: -6px 16px 12px 66px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #3ea6ff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agua-controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.vasos { display: flex; gap: 4px; }
+
+.vaso {
+  width: 22px;
+  height: 30px;
+  fill: #333;
+}
+
+.vaso.lleno { fill: #3ea6ff; }
+
+.boton-redondo {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.boton-redondo-primario { background: #3ea6ff; color: #0f0f0f; }
+.boton-redondo:disabled { opacity: 0.35; }
+
+/* ---------- Racha y almanaque ---------- */
+
+.racha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 16px 12px;
+}
+
+.racha-numero {
+  flex: none;
+  white-space: nowrap;
+  font-size: 34px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.racha-textos { display: flex; flex-direction: column; }
+.racha-textos span { color: var(--texto-2); font-size: 15px; }
+
+.almanaque {
+  margin: 0 16px;
+  padding: 14px 12px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.almanaque-dias,
+.almanaque-grilla {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.almanaque-dias {
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texto-2);
+}
+
+.celda {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #2a2a2a;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.celda.vacia { background: none; }
+.celda.futuro { background: #1a1a1a; color: #5f5f5f; cursor: default; }
+.celda.es-hoy { box-shadow: inset 0 0 0 2px #f1f1f1; }
+
+.celda .numero {
+  position: absolute;
+  z-index: 1;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  left: 6px;
+  top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: left;
+}
+
+.celda .numero small {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--texto-2);
+  text-transform: uppercase;
+}
+
+.cruz {
+  position: absolute;
+  left: 26%;
+  top: 26%;
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.leyenda {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+.leyenda .muestra {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-left: 6px;
+}
+
+.leyenda .muestra .cruz { left: 0; top: 0; width: 100%; height: 100%; }
+
+/* ---------- La hoja que sube desde abajo ---------- */
+
+body.con-hoja { overflow: hidden; }
+
+.hoja-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.hoja {
+  width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px 22px 0 0;
+  background: #181818;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  animation: subir 0.22s ease-out;
+}
+
+@keyframes subir {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.hoja-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  background: #181818;
+}
+
+.hoja-cabecera h2 { font-size: 22px; }
+
+.boton-cerrar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.hoja-contenido > * { margin-left: 16px; margin-right: 16px; }
+.hoja-contenido > .checklist { margin-left: 16px; margin-right: 16px; }
+.hoja-contenido > .nota-chica { margin-top: 0; margin-bottom: 12px; }
+.hoja-contenido > .boton { width: calc(100% - 32px); margin-top: 8px; margin-bottom: 20px; }
+
+.hoja-plato {
+  margin-top: 0;
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.boton-hecho { background: var(--ok); color: #0f0f0f; }
+
+.hoja-contenido hr {
+  border: 0;
+  border-top: 1px solid #2c2c2c;
+  margin-top: 24px;
+  margin-bottom: 20px;
+}
+
+.receta .miniatura-receta {
+  border-radius: var(--radio);
+  margin-bottom: 14px;
+}
+
+.receta .miniatura-receta .emoji-grande { font-size: 80px; }
+
+.receta h3 { font-size: 24px; }
+
+.receta h4,
+.guia-plato h4 {
+  margin: 18px 0 8px;
+  font-size: 19px;
+}
+
+.rinde {
+  margin: 6px 0 0;
+  color: var(--alerta);
+  font-weight: 600;
+}
+
+.subgrupo {
+  margin: 10px 0 4px;
+  font-weight: 700;
+  color: var(--texto-2);
+}
+
+.ingredientes {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ingredientes li { margin-bottom: 6px; }
+
+.pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  position: relative;
+  margin-bottom: 14px;
+  padding-left: 46px;
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.pasos-ejercicio li { display: flex; flex-direction: column; gap: 2px; }
+.pasos-ejercicio .cantidad { color: var(--alerta); font-weight: 600; }
+
+.nota {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #262626;
+  color: var(--texto-2);
+}
+
+.receta .boton-chico { margin-top: 16px; }
+
+.aviso-salud {
+  padding: 14px;
+  border-radius: 12px;
+  background: #3d3200;
+  color: var(--alerta);
+  font-size: 16px;
+}
+
+.guia-plato h4 { margin-top: 4px; }
+
 [hidden] { display: none !important; }
 
 :focus-visible {

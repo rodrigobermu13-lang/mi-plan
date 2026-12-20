@@ -13,8 +13,15 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | --- | --- |
 | `index.html` | La página: la barra de arriba, el lugar del contenido y la barra de pestañas de abajo. |
 | `css/estilos.css` | Cómo se ve: colores, tamaños, tarjetas y botones. |
-| `js/app.js` | Dibuja cada pestaña y prepara el modo sin internet. |
+| `js/app.js` | Cambia de pestaña, escucha los botones y prepara el modo sin internet. |
 | `js/plan.js` | El calendario del plan: qué toca cada día y los horarios. |
+| `js/hoy.js` | La pestaña Hoy: sesión, comidas, checklist, racha y recordatorios. |
+| `js/menu.js` | Qué se come cada día (la agenda y cómo se repite desde el 4 de enero). |
+| `js/recetas.js` | Todas las recetas, tal cual el plan. |
+| `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
+| `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
+| `js/ejercicios.js` | Los ejercicios (por ahora, la rutina de cuello y columna). |
+| `js/util.js` | Fechas en castellano y la hoja que sube desde abajo. |
 | `sw.js` | El "service worker": guarda la app en el celular para usarla sin internet. |
 | `manifest.webmanifest` | El nombre y el ícono que usa el iPhone al instalarla. |
 | `recordatorios.ics` | El archivo de recordatorios para el calendario del iPhone. |
