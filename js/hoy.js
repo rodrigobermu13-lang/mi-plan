@@ -15,6 +15,7 @@ import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
 import { GUIA_DEL_PLATO, RECETAS } from './recetas.js';
 import { CUELLO } from './ejercicios.js';
 import { actualizarDia, registroDelDia } from './datos.js';
+import { avisosPendientes } from './entrenos.js';
 import {
   AGUA_MAXIMO, AGUA_MINIMO, estadoDelDia, itemHecho, itemsDelDia, rachaActual, resumenDeRachas,
 } from './checklist.js';
@@ -63,9 +64,12 @@ function descripcionDelDia(dia) {
   return dia.caminata ? 'Hoy no hay entrenamiento: salí a caminar a paso tranquilo.' : 'Hoy no hay entrenamiento: descansá.';
 }
 
+// Si no hay enlace, la tarjeta no se puede tocar (por ejemplo, en Entrenar)
 export function tarjetaDelDia(dia, enlace) {
+  const abrir = enlace ? `<a class="tarjeta-video" href="${enlace}">` : '<div class="tarjeta-video">';
+  const cerrar = enlace ? '</a>' : '</div>';
   return `
-    <a class="tarjeta-video" href="${enlace}">
+    ${abrir}
       <div class="miniatura" style="--color:${colorDelDia(dia)}">
         <span class="etiqueta">Semana ${dia.semana} · ${FASES[dia.fase].nombre}</span>
         <span class="letra-grande">${letraDelDia(dia)}</span>
@@ -75,7 +79,7 @@ export function tarjetaDelDia(dia, enlace) {
         <h3>${tituloDelDia(dia)}</h3>
         <p>${descripcionDelDia(dia)}</p>
       </div>
-    </a>`;
+    ${cerrar}`;
 }
 
 function filaProximosDias(desde, cantidad) {
@@ -192,6 +196,7 @@ function abrirComida(fecha, tipo) {
 function abrirCuello() {
   abrirHoja(CUELLO.nombre, () => `
     <p class="nota-chica">${CUELLO.cuando}</p>
+    <button type="button" class="boton boton-primario" data-accion="empezar-cuello">▶ Hacerla guiada, con cronómetro</button>
     <ol class="pasos pasos-ejercicio">
       ${CUELLO.pasos.map((p) => `
         <li>
@@ -328,6 +333,19 @@ function seccionRacha(hoy) {
 }
 
 // ---------------------------------------------------------------------
+// Pregunta pendiente por un dolor de otro día (se responde en Entrenar)
+// ---------------------------------------------------------------------
+
+function avisoDeDolor(fecha) {
+  if (!avisosPendientes(fecha).length) return '';
+  return `
+    <a class="tarjeta tarjeta-dolor tarjeta-enlace" href="#entrenar">
+      <strong>¿Cómo seguís del dolor?</strong>
+      <span>Hace poco marcaste "Me duele". Tocá acá para contar si sigue.</span>
+    </a>`;
+}
+
+// ---------------------------------------------------------------------
 // Instalar y recordatorios
 // ---------------------------------------------------------------------
 
@@ -414,6 +432,7 @@ export function pantallaHoy(fecha) {
       <h1 class="fecha-grande">${fechaLarga(fecha)}</h1>
       <p class="subtitulo">Día ${dia.numero} de ${TOTAL_DIAS} · Semana ${dia.semana} de ${TOTAL_SEMANAS}</p>
     </section>
+    ${avisoDeDolor(fecha)}
     <h2 class="titulo-seccion">Te toca hoy</h2>
     ${tarjetaDelDia(dia, '#entrenar')}
     ${tarjetaInstalar()}

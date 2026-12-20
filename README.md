@@ -20,7 +20,10 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/recetas.js` | Todas las recetas, tal cual el plan. |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
 | `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
-| `js/ejercicios.js` | Los ejercicios (por ahora, la rutina de cuello y columna). |
+| `js/ejercicios.js` | Todos los ejercicios, las 3 sesiones, los tests, el calentamiento y el cuello, tal cual el plan. |
+| `js/entrenos.js` | La lógica de los entrenamientos: los pasos de cada día, lo de la vez anterior, la versión "Más difícil" y la pausa por dolor. |
+| `js/entrenar.js` | La pestaña Entrenar y el reproductor paso a paso (temporizador, cronómetro, "Me duele"). |
+| `js/reloj.js` | Los pitidos y la pantalla siempre encendida durante el entrenamiento. |
 | `js/util.js` | Fechas en castellano y la hoja que sube desde abajo. |
 | `sw.js` | El "service worker": guarda la app en el celular para usarla sin internet. |
 | `manifest.webmanifest` | El nombre y el ícono que usa el iPhone al instalarla. |
@@ -34,9 +37,21 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 Agregá `?fecha=AAAA-MM-DD` al link, por ejemplo `?fecha=2027-01-18`,
 para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba".
 
+## Datos que guarda la app (solo en el celular)
+
+| Clave | Qué guarda |
+| --- | --- |
+| `mi-plan:dias:v1` | El checklist de cada día (comidas, agua, entrenamiento, cuello...). |
+| `mi-plan:entrenos:v1` | Lo que hiciste en cada serie, por día y por ejercicio. |
+| `mi-plan:tests:v1` | Los resultados de los tests. |
+| `mi-plan:dolor:v1` | Los avisos de "Me duele" y la pausa del bloque de antebrazos. |
+| `mi-plan:entreno-activo:v1` y `mi-plan:cuello-activo:v1` | El entrenamiento a medio hacer, para seguir si se cierra la app. |
+| `mi-plan:ajustes:v1` | Si los pitidos están prendidos o apagados. |
+
 ## Cuando se cambia algo
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v1` a `v2`), para
-   que el iPhone se entere de que hay una versión nueva.
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v3` a `v4`), para
+   que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
+   nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.

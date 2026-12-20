@@ -2,26 +2,33 @@
 // datos.js — Guarda tus registros en el celular (localStorage)
 //
 // Todo queda en el iPhone: nada se manda a internet.
-// Se guarda así:  { "2026-12-20": { agua: 6, desayuno: true, ... }, ... }
+// Hay varios "cajones", cada uno con su nombre (clave):
+//   mi-plan:dias:v1           checklist de cada día
+//   mi-plan:entrenos:v1       lo que hiciste en cada entrenamiento
+//   mi-plan:tests:v1          resultados de los tests
+//   mi-plan:dolor:v1          avisos de "me duele" y pausa de antebrazos
+//   mi-plan:entreno-activo:v1 el entrenamiento que está en curso
 // =====================================================================
 
-const CLAVE = 'mi-plan:dias:v1';
+const memoria = {}; // por si el navegador no deja guardar (o para pruebas)
 
-let registros = null;
-
-function leerTodo() {
-  if (registros) return registros;
-  try {
-    registros = JSON.parse(localStorage.getItem(CLAVE)) || {};
-  } catch {
-    registros = {};
+function leer(clave, porDefecto) {
+  if (!(clave in memoria)) {
+    try {
+      const texto = globalThis.localStorage?.getItem(clave);
+      memoria[clave] = texto ? JSON.parse(texto) : porDefecto;
+    } catch {
+      memoria[clave] = porDefecto;
+    }
   }
-  return registros;
+  return memoria[clave];
 }
 
-function guardarTodo() {
+function guardar(clave, valor) {
+  memoria[clave] = valor;
   try {
-    localStorage.setItem(CLAVE, JSON.stringify(registros));
+    if (valor === null) globalThis.localStorage?.removeItem(clave);
+    else globalThis.localStorage?.setItem(clave, JSON.stringify(valor));
     return true;
   } catch (error) {
     console.warn('No se pudo guardar:', error);
@@ -29,14 +36,28 @@ function guardarTodo() {
   }
 }
 
+// Un "cajón" con leer y guardar
+export function cajon(clave, porDefecto) {
+  return {
+    leer: () => leer(clave, structuredClone(porDefecto)),
+    guardar: (valor) => guardar(clave, valor),
+  };
+}
+
+// ---------------------------------------------------------------------
+// Checklist de cada día
+// ---------------------------------------------------------------------
+
+const dias = cajon('mi-plan:dias:v1', {});
+
 // Lo que marcaste un día (si no marcaste nada, devuelve {})
 export function registroDelDia(fecha) {
-  return { ...(leerTodo()[fecha] || {}) };
+  return { ...(dias.leer()[fecha] || {}) };
 }
 
 // Cambia algo de un día, por ejemplo: actualizarDia('2026-12-20', { agua: 3 })
 export function actualizarDia(fecha, cambios) {
-  const todo = leerTodo();
+  const todo = dias.leer();
   todo[fecha] = { ...(todo[fecha] || {}), ...cambios };
-  return guardarTodo();
+  return dias.guardar(todo);
 }

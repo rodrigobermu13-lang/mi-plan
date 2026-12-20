@@ -7,11 +7,12 @@
 //   celular para que funcione sin internet.
 // =====================================================================
 
-import { diaDelPlan, hoyLocal } from './plan.js';
-import { acciones as accionesHoy, pantallaHoy, tarjetaDelDia } from './hoy.js';
+import { hoyLocal } from './plan.js';
+import { acciones as accionesHoy, pantallaHoy } from './hoy.js';
+import { acciones as accionesEntrenar, pantallaEntrenar, retomarEntreno } from './entrenar.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '2';
+const VERSION_APP = '3';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');
@@ -44,33 +45,8 @@ function pie() {
 }
 
 // ---------------------------------------------------------------------
-// Las otras pestañas (por ahora, adelanto de lo que viene)
+// Las pestañas que todavía no están (adelanto de lo que viene)
 // ---------------------------------------------------------------------
-
-function pantallaEntrenar() {
-  const dia = diaDelPlan(hoy());
-  const tarjeta = dia.enPlan ? `<h2 class="titulo-seccion">Hoy</h2>${tarjetaDelDia(dia, '#entrenar')}` : '';
-  return `
-    <section class="encabezado-dia"><h1 class="fecha-grande">Entrenar</h1></section>
-    ${tarjeta}
-    <h2 class="titulo-seccion">Regla de seguridad</h2>
-    <div class="tarjeta">
-      <p><strong>Si un ejercicio da dolor punzante en la muñeca, el codo o el hombro, ese ejercicio se corta ese día.</strong></p>
-      <p class="chico">Cansancio que se va al descansar es normal. Dolor punzante, no.</p>
-    </div>
-    <h2 class="titulo-seccion">Lo que viene</h2>
-    <div class="proximamente">
-      <strong>Llega en la Parte 3:</strong>
-      <ul>
-        <li>Calentamiento express de 4 minutos.</li>
-        <li>Ejercicio por ejercicio, con foto, series, repeticiones y técnica.</li>
-        <li>Temporizador de descanso y cronómetro.</li>
-        <li>Los "pares" (una serie de cada uno y recién ahí descanso).</li>
-        <li>Lo que hiciste hoy y lo que hiciste la vez anterior.</li>
-        <li>El botón "Me duele".</li>
-      </ul>
-    </div>`;
-}
 
 function pantallaRecetas() {
   return `
@@ -117,7 +93,7 @@ function pantallaProgreso() {
 
 const PANTALLAS = {
   hoy: () => pantallaHoy(hoy()),
-  entrenar: pantallaEntrenar,
+  entrenar: () => pantallaEntrenar(hoy()),
   recetas: pantallaRecetas,
   progreso: pantallaProgreso,
 };
@@ -155,7 +131,7 @@ function mostrarAvisoDePrueba() {
 // Cada botón tiene data-accion="..." y, si hace falta, data-fecha, etc.
 // ---------------------------------------------------------------------
 
-const ACCIONES = { ...accionesHoy };
+const ACCIONES = { ...accionesHoy, ...accionesEntrenar };
 const ACCIONES_QUE_GUARDAN = ['marcar', 'agua-mas', 'agua-menos'];
 
 document.addEventListener('click', (evento) => {
@@ -165,7 +141,13 @@ document.addEventListener('click', (evento) => {
   if (!accion) return;
   evento.preventDefault();
 
-  accion({ ...boton.dataset }, hoy());
+  const resultado = accion({ ...boton.dataset }, hoy());
+
+  if (resultado === 'redibujar') {
+    mostrar();
+    refrescarHoja();
+    return;
+  }
 
   if (ACCIONES_QUE_GUARDAN.includes(boton.dataset.accion)) {
     // Después de redibujar, el foco vuelve al mismo botón
@@ -252,6 +234,7 @@ document.addEventListener('visibilitychange', () => {
 
 mostrarAvisoDePrueba();
 mostrar();
+retomarEntreno(hoy()); // si se cerró la app en medio de un entrenamiento, sigue ahí
 registrarServiceWorker();
 
 // Le pide al navegador que no borre los datos guardados de la app
