@@ -1,0 +1,10 @@
+{
+  "name": "mi-plan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mi Plan: app de alimentación y entrenamiento (PWA)",
+  "scripts": {
+    "recordatorios": "node herramientas/generar-ics.mjs"
+  }
+}

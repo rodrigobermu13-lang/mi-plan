@@ -1,0 +1,372 @@
+/* =====================================================================
+   estilos.css — Cómo se ve la app (colores, tamaños, tarjetas)
+   Estilo "YouTube": modo oscuro, tarjetas grandes con miniatura,
+   letras grandes y botones grandes.
+   ===================================================================== */
+
+:root {
+  --fondo: #0f0f0f;
+  --superficie: #1f1f1f;
+  --superficie-2: #272727;
+  --borde: #3a3a3a;
+  --texto: #f1f1f1;
+  --texto-2: #aaaaaa;
+  --acento: #ff4e45;
+  --acento-oscuro: #d93a32;
+  --ok: #2bd17e;
+  --alerta: #ffcc4d;
+  --radio: 16px;
+  --alto-barra: 68px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+  /* espacio para que la barra de abajo no tape el contenido */
+  padding-bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom) + 24px);
+}
+
+a { color: inherit; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+
+h2.titulo-seccion {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 28px 16px 12px;
+}
+
+/* ---------- Barra de arriba ---------- */
+
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: rgba(15, 15, 15, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.logo { border-radius: 8px; }
+
+.nombre-app {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+/* ---------- Barra de pestañas (abajo) ---------- */
+
+.barra-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--alto-barra) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(15, 15, 15, 0.97);
+  border-top: 1px solid #262626;
+}
+
+.pestana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--texto-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pestana svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.pestana.activa { color: var(--texto); }
+.pestana.activa svg { fill: var(--acento); }
+
+/* ---------- Encabezado del día ---------- */
+
+.encabezado-dia { padding: 8px 16px 0; }
+
+.fecha-grande {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitulo {
+  color: var(--texto-2);
+  margin: 6px 0 0;
+}
+
+/* ---------- Tarjeta estilo video de YouTube ---------- */
+
+.tarjeta-video {
+  display: block;
+  margin: 0 16px;
+  text-decoration: none;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--superficie);
+}
+
+.tarjeta-video:active { transform: scale(0.99); }
+
+.miniatura {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(135deg, var(--color, #555), #111 120%);
+  overflow: hidden;
+}
+
+.miniatura .letra-grande {
+  font-size: 120px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.miniatura .insignia {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.miniatura .etiqueta {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tarjeta-video .info { padding: 14px 16px 16px; }
+
+.tarjeta-video h3 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.tarjeta-video .info p {
+  margin: 6px 0 0;
+  color: var(--texto-2);
+}
+
+/* ---------- Fila de "próximos días" (se desliza de costado) ---------- */
+
+.fila-deslizable {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 16px 4px;
+  scroll-padding: 0 16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.fila-deslizable::-webkit-scrollbar { display: none; }
+
+.mini-dia {
+  flex: 0 0 132px;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--superficie);
+  text-decoration: none;
+}
+
+.mini-dia .miniatura .letra-grande { font-size: 44px; }
+
+.mini-dia .texto {
+  padding: 8px 10px 10px;
+  font-size: 15px;
+}
+
+.mini-dia .texto strong { display: block; font-size: 16px; }
+.mini-dia .texto span { color: var(--texto-2); }
+
+/* ---------- Tarjetas comunes ---------- */
+
+.tarjeta {
+  margin: 0 16px;
+  padding: 18px 16px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.tarjeta p { margin: 0 0 12px; }
+.tarjeta p:last-child { margin-bottom: 0; }
+.tarjeta .chico { font-size: 16px; color: var(--texto-2); }
+
+.tarjeta-instalar { border: 2px solid var(--acento); }
+
+.tarjeta-instalar ol { margin: 8px 0 0; padding-left: 24px; }
+.tarjeta-instalar li { margin-bottom: 6px; }
+
+.proximamente {
+  margin: 0 16px;
+  padding: 18px 16px;
+  border-radius: var(--radio);
+  border: 2px dashed var(--borde);
+  color: var(--texto-2);
+}
+
+.proximamente strong { color: var(--texto); }
+.proximamente ul { margin: 10px 0 0; padding-left: 22px; }
+
+/* ---------- Botones grandes ---------- */
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:active { filter: brightness(1.2); }
+
+.boton-primario { background: var(--acento); color: #fff; }
+.boton-primario:active { background: var(--acento-oscuro); }
+
+.boton-chico {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 16px;
+}
+
+.boton svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+
+/* ---------- Lista desplegable de horarios ---------- */
+
+details.desplegable { margin-top: 14px; }
+
+details.desplegable summary {
+  cursor: pointer;
+  color: var(--texto-2);
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.lista-horarios {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.lista-horarios li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #2c2c2c;
+}
+
+.lista-horarios .hora {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  min-width: 56px;
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso-prueba {
+  margin: 0 16px 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #3d3200;
+  color: var(--alerta);
+  font-size: 16px;
+}
+
+.aviso-prueba a { font-weight: 700; }
+
+.aviso-version {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom) + 12px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 14px;
+  background: #f1f1f1;
+  color: #0f0f0f;
+  font-weight: 600;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.aviso-version .boton { background: var(--acento); color: #fff; }
+
+.pie {
+  margin: 28px 16px 0;
+  color: var(--texto-2);
+  font-size: 15px;
+  text-align: center;
+}
+
+.estado-offline.listo { color: var(--ok); }
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid #3ea6ff;
+  outline-offset: 2px;
+}
+
+main:focus { outline: none; }
