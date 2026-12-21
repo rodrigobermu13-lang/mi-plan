@@ -10,7 +10,7 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
@@ -35,6 +35,7 @@ const ARCHIVOS = [
   'js/ingredientes.js',
   'js/medios.js',
   'js/menu.js',
+  'js/otra-comida.js',
   'js/plan.js',
   'js/progreso.js',
   'js/recetario.js',

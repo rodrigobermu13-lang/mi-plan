@@ -13,7 +13,9 @@ import { TESTS } from './ejercicios.js';
 import * as E from './entrenos.js';
 import { ALMACENES, achicarFoto, blobATexto, borrarRegistro, guardarRegistro, leerTodos, textoABlob, vaciarAlmacen } from './fotos.js';
 import { diasEntre, INICIO, textoAFecha, todosLosDias } from './plan.js';
-import { abrirHoja, cerrarHoja, fechaLarga, mesCorto } from './util.js';
+import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, mesCorto } from './util.js';
+import { resumenDeComidas } from './otra-comida.js';
+import { NOMBRES_DE_COMIDA } from './menu.js';
 
 const cintura = cajon('mi-plan:cintura:v1', {});
 
@@ -47,6 +49,31 @@ function tarjetaEntrenos(hoy) {
     <div class="tarjeta numero-grande">
       <p class="numero-heroe">${hechos} <span>de ${dias.length}</span></p>
       <p class="chico">entrenamientos hechos hasta hoy (son ${total} en todo el plan, contando los días de test).</p>
+    </div>`;
+}
+
+// ---------------------------------------------------------------------
+// Comidas: cuántas siguieron el plan y cuáles cambiaste
+// ---------------------------------------------------------------------
+
+function seccionComidas(hoy) {
+  if (hoy < INICIO) return '';
+  const { delPlan, cambiadas, ultimas } = resumenDeComidas(hoy);
+  const total = delPlan + cambiadas;
+  if (!total) return '';
+  const lista = ultimas.length ? `
+    <p class="chico"><strong>Las últimas que cambiaste:</strong></p>
+    <ul class="lista-cambios">
+      ${ultimas.map((u) => `
+        <li><span class="cuando">${fechaCorta(u.fecha)} · ${NOMBRES_DE_COMIDA[u.tipo]}</span>
+          <span>${escapar(u.comiste)} <span class="en-vez">(en vez de ${u.plan.toLowerCase()})</span></span></li>`).join('')}
+    </ul>` : '';
+  return `
+    <h2 class="titulo-seccion">Comidas</h2>
+    <div class="tarjeta numero-grande">
+      <p class="numero-heroe">${delPlan} <span>de ${total}</span></p>
+      <p class="chico">comidas hechas siguieron el plan${cambiadas ? ` · en ${cambiadas} comiste otra cosa` : ''}.</p>
+      ${lista}
     </div>`;
 }
 
@@ -509,6 +536,7 @@ export function pantallaProgreso(hoy) {
     </section>
     <h2 class="titulo-seccion">Entrenamientos</h2>
     ${tarjetaEntrenos(hoy)}
+    ${seccionComidas(hoy)}
     ${seccionTests(hoy)}
     ${seccionCintura(hoy)}
     ${seccionFotos(hoy)}

@@ -1676,3 +1676,98 @@ body.con-jugador { overflow: hidden; }
 .miniatura-comida .cartel-referencia { font-size: 11px; }
 .credito-foto { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--texto-2); }
 .credito-foto a { color: inherit; }
+
+/* ---------- "Comí otra cosa" y "Preguntarle a Claude" ---------- */
+
+.comida-cambio { font-size: 14px; color: var(--texto-2); text-decoration: line-through; }
+
+.emoji-comida {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.etiqueta-cambio {
+  margin-top: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--alerta);
+}
+
+.hoja-contenido > .boton-otra { margin-top: 0; }
+.hoja-fila { margin-bottom: 20px; }
+
+.campo-otra .boton { margin-top: 10px; }
+.campo-texto {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 18px;
+}
+.campo-texto:focus { outline: none; border-color: #3ea6ff; }
+.campo-texto[aria-invalid="true"] { border-color: var(--acento); }
+
+.subtitulo-hoja { margin-top: 8px; margin-bottom: 10px; }
+
+.opciones-receta { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.opcion-receta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.opcion-receta:active { filter: brightness(1.2); }
+.opcion-emoji { font-size: 24px; flex: none; }
+.desplegable .opciones-receta { margin-top: 8px; }
+.hoja-contenido > .desplegable + .boton { margin-top: 20px; }
+
+.tarjeta-claude {
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+.tarjeta-claude h4 { margin: 0 0 6px; }
+.tarjeta-claude .chico { margin: 0 0 12px; color: var(--texto-2); }
+.tarjeta-claude .boton-chico { margin-top: 10px; }
+.tarjeta-claude .nota-chica { margin: 12px 0 8px; }
+.claude-ok { margin: 12px 0 0; color: var(--ok); font-weight: 700; }
+.texto-claude {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+}
+
+.desplegable-plan { margin-top: 24px; margin-bottom: 24px; }
+
+.lista-cambios { list-style: none; margin: 8px 0 0; padding: 0; text-align: left; }
+.lista-cambios li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--borde); }
+.lista-cambios .cuando { font-size: 14px; color: var(--texto-2); }
+.lista-cambios .en-vez { color: var(--texto-2); }

@@ -19,6 +19,7 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/plan.js` | El calendario del plan: qué toca cada día y los horarios. |
 | `js/hoy.js` | La pestaña Hoy: sesión, comidas, checklist, racha y recordatorios. |
 | `js/menu.js` | Qué se come cada día (la agenda y cómo se repite desde el 4 de enero). |
+| `js/otra-comida.js` | "Comí otra cosa" (guarda lo que comiste en vez de lo del plan) y "Preguntarle a Claude" (arma el mensaje para pegar en la app de Claude con la foto). |
 | `js/recetas.js` | Todas las recetas, tal cual el plan. |
 | `js/recetario.js` | La pestaña Recetas: tarjetas, "¿Qué tengo en casa?" y lista de compras. También dibuja cada receta. |
 | `js/progreso.js` | La pestaña Progreso: entrenamientos hechos, tests con gráfico, cintura, fotos y copia de seguridad. |
@@ -57,7 +58,7 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 
 | Clave | Qué guarda |
 | --- | --- |
-| `mi-plan:dias:v1` | El checklist de cada día (comidas, agua, entrenamiento, cuello...). |
+| `mi-plan:dias:v1` | El checklist de cada día (comidas, agua, entrenamiento, cuello...). En `cambios` va lo que comiste en vez de lo del plan, por ejemplo `{ "almuerzo": { "receta": "pizza-casera" } }` o `{ "cena": { "texto": "2 empanadas" } }`. |
 | `mi-plan:entrenos:v1` | Lo que hiciste en cada serie, por día y por ejercicio. |
 | `mi-plan:tests:v1` | Los resultados de los tests. |
 | `mi-plan:dolor:v1` | Los avisos de "Me duele" y la pausa del bloque de antebrazos. |

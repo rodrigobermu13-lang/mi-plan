@@ -20,7 +20,11 @@ import { avisosPendientes } from './entrenos.js';
 import {
   AGUA_MAXIMO, AGUA_MINIMO, estadoDelDia, itemHecho, itemsDelDia, rachaActual, resumenDeRachas,
 } from './checklist.js';
-import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, mesCorto } from './util.js';
+import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, mesCorto, refrescarHoja } from './util.js';
+import {
+  LARGO_MAXIMO, borrarCambio, cambioDeComida, copiarTexto, escapar, guardarCambio, mensajeParaClaude,
+  nombreDelCambio, recetasParaElegir, textoLimpio,
+} from './otra-comida.js';
 
 // ---------------------------------------------------------------------
 // Íconos y colores
@@ -100,26 +104,37 @@ function filaProximosDias(desde, cantidad) {
 // Comidas del día
 // ---------------------------------------------------------------------
 
-function miniaturaDeComida(comida) {
+function miniaturaDeComida(comida, cambio) {
+  let imagen = imagenDeReceta(comida.recetas[0]);
+  if (cambio?.receta) imagen = imagenDeReceta(cambio.receta);
+  else if (cambio) imagen = '<span class="emoji-comida" aria-hidden="true">🍽️</span>';
   return `
     <span class="miniatura miniatura-comida" style="--color:${COLOR_COMIDA[comida.tipo]}">
-      ${imagenDeReceta(comida.recetas[0])}
+      ${imagen}
       <span class="insignia">${comida.hora}</span>
     </span>`;
+}
+
+function textoVer(comida, cambio) {
+  if (cambio?.receta) return 'Ver receta';
+  if (cambio) return 'Ver más';
+  return comida.grupo === 'familia' ? 'Ver cómo armar el plato' : 'Ver receta';
 }
 
 function listaDeComidas(fecha) {
   const registro = registroDelDia(fecha);
   const filas = menuDelDia(fecha).map((comida) => {
     const hecha = Boolean(registro[comida.tipo]);
+    const cambio = cambioDeComida(fecha, comida.tipo, registro);
     return `
       <li>
         <button type="button" class="comida ${hecha ? 'hecha' : ''}" data-accion="ver-comida" data-fecha="${fecha}" data-tipo="${comida.tipo}">
-          ${miniaturaDeComida(comida)}
+          ${miniaturaDeComida(comida, cambio)}
           <span class="comida-textos">
             <span class="comida-tipo">${NOMBRES_DE_COMIDA[comida.tipo]}${hecha ? ' · <span class="ok">✓ Hecho</span>' : ''}</span>
-            <span class="comida-nombre">${comida.texto}</span>
-            <span class="comida-ver">${comida.grupo === 'familia' ? 'Ver cómo armar el plato' : 'Ver receta'} ›</span>
+            <span class="comida-nombre">${cambio ? escapar(nombreDelCambio(cambio)) : comida.texto}</span>
+            ${cambio ? `<span class="comida-cambio">En vez de: ${comida.texto}</span>` : ''}
+            <span class="comida-ver">${textoVer(comida, cambio)} ›</span>
           </span>
         </button>
       </li>`;
@@ -133,18 +148,115 @@ function listaDeComidas(fecha) {
 // Una comida (se ve en la hoja que sube desde abajo)
 // ---------------------------------------------------------------------
 
-function abrirComida(fecha, tipo) {
-  abrirHoja(`${NOMBRES_DE_COMIDA[tipo]} · ${fechaCorta(fecha)}`, () => {
-    const comida = menuDelDia(fecha).find((c) => c.tipo === tipo);
-    const hecha = Boolean(registroDelDia(fecha)[tipo]);
+// Lo que se está mostrando en la hoja de la comida (no hace falta guardarlo)
+let vistaComida = 'ver'; // 'ver' | 'elegir'
+let estadoCopia = null; // null | 'copiado' | 'manual'
+
+function botonReceta(fecha, tipo, receta) {
+  return `
+    <li>
+      <button type="button" class="opcion-receta" data-accion="comi-receta" data-fecha="${fecha}" data-tipo="${tipo}" data-receta="${receta.id}">
+        <span class="opcion-emoji" aria-hidden="true">${receta.emoji || '🍽️'}</span>
+        <span>${receta.nombre}</span>
+      </button>
+    </li>`;
+}
+
+// "Comí otra cosa": escribir lo que comiste o elegir otra receta
+function hojaElegir(fecha, tipo, comida, cambio) {
+  const { sugeridas, otras } = recetasParaElegir(tipo, comida.recetas);
+  const valor = cambio?.texto ? escapar(cambio.texto) : '';
+  return `
+    <p class="hoja-plato">¿Qué comiste?</p>
+    <p class="nota-chica">En vez de: ${comida.texto}</p>
+    <div class="campo campo-otra">
+      <label for="otra-comida">Escribí lo que comiste</label>
+      <input id="otra-comida" class="campo-texto" type="text" maxlength="${LARGO_MAXIMO}" value="${valor}"
+        placeholder="Ej.: 2 empanadas de carne y una fruta" autocomplete="off" enterkeyhint="done">
+      <button type="button" class="boton boton-primario" data-accion="comi-texto" data-fecha="${fecha}" data-tipo="${tipo}">Guardar lo que escribí</button>
+    </div>
+    <h4 class="subtitulo-hoja">O elegí una receta del plan</h4>
+    <ul class="opciones-receta">${sugeridas.map((r) => botonReceta(fecha, tipo, r)).join('')}</ul>
+    <details class="desplegable">
+      <summary>Ver otras recetas</summary>
+      <ul class="opciones-receta">${otras.map((r) => botonReceta(fecha, tipo, r)).join('')}</ul>
+    </details>
+    <button type="button" class="boton" data-accion="cancelar-otra" data-fecha="${fecha}" data-tipo="${tipo}">Cancelar</button>`;
+}
+
+// "Preguntarle a Claude": copia el mensaje para pegarlo con la foto
+function bloqueClaude(fecha, tipo) {
+  let resultado = '';
+  if (estadoCopia === 'copiado') {
+    resultado = `
+      <p class="claude-ok">✓ Mensaje copiado. Abrí Claude, pegalo y sumá la foto del plato.</p>
+      <a class="boton boton-chico" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude ›</a>`;
+  } else if (estadoCopia === 'manual') {
+    resultado = `
+      <p class="nota-chica">No se pudo copiar solo. Mantené apretado el texto, elegí "Seleccionar todo" y "Copiar":</p>
+      <textarea class="texto-claude" readonly rows="8">${escapar(mensajeParaClaude(fecha, tipo))}</textarea>
+      <a class="boton boton-chico" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude ›</a>`;
+  }
+  return `
+    <div class="tarjeta-claude">
+      <h4>¿Está bien lo que comí?</h4>
+      <p class="chico">Copiá un mensaje con lo que te tocaba y lo que comiste. Pegalo en la app de Claude y mandale la foto del plato: te dice si está bien y cómo compensar en el resto del día.</p>
+      <button type="button" class="boton" data-accion="preguntar-claude" data-fecha="${fecha}" data-tipo="${tipo}">📋 Preguntarle a Claude</button>
+      ${resultado}
+    </div>`;
+}
+
+function hojaComida(fecha, tipo) {
+  const comida = menuDelDia(fecha).find((c) => c.tipo === tipo);
+  const registro = registroDelDia(fecha);
+  const hecha = Boolean(registro[tipo]);
+  const cambio = cambioDeComida(fecha, tipo, registro);
+  if (vistaComida === 'elegir') return hojaElegir(fecha, tipo, comida, cambio);
+
+  const marcar = `
+    <button type="button" class="boton ${hecha ? 'boton-hecho' : 'boton-primario'}" data-accion="marcar" data-fecha="${fecha}" data-item="${tipo}" aria-pressed="${hecha}">
+      ${hecha ? `${ICONO_TILDE} Hecho` : 'Marcar como hecha'}
+    </button>`;
+
+  if (!cambio) {
     return `
       <p class="hoja-plato">${comida.texto}</p>
       <p class="nota-chica">${comida.hora} h</p>
-      <button type="button" class="boton ${hecha ? 'boton-hecho' : 'boton-primario'}" data-accion="marcar" data-fecha="${fecha}" data-item="${tipo}" aria-pressed="${hecha}">
-        ${hecha ? `${ICONO_TILDE} Hecho` : 'Marcar como hecha'}
-      </button>
+      ${marcar}
+      <button type="button" class="boton boton-otra" data-accion="comi-otra" data-fecha="${fecha}" data-tipo="${tipo}">🔄 Comí otra cosa</button>
+      ${bloqueClaude(fecha, tipo)}
       ${comida.recetas.map((id) => htmlReceta(id, COLOR_COMIDA[tipo])).join('<hr>')}`;
-  });
+  }
+
+  const recetaPlan = comida.recetas.map((id) => htmlReceta(id, COLOR_COMIDA[tipo])).join('<hr>');
+  return `
+    <p class="etiqueta-cambio">Comiste otra cosa</p>
+    <p class="hoja-plato">${escapar(nombreDelCambio(cambio))}</p>
+    <p class="nota-chica">En vez de: ${comida.texto} · ${comida.hora} h</p>
+    ${marcar}
+    <div class="fila-botones envolver hoja-fila">
+      <button type="button" class="boton" data-accion="comi-otra" data-fecha="${fecha}" data-tipo="${tipo}">Cambiar</button>
+      <button type="button" class="boton" data-accion="volver-plan" data-fecha="${fecha}" data-tipo="${tipo}">Volver a lo del plan</button>
+    </div>
+    ${bloqueClaude(fecha, tipo)}
+    ${cambio.receta ? htmlReceta(cambio.receta, COLOR_COMIDA[tipo]) : ''}
+    <details class="desplegable desplegable-plan">
+      <summary>Ver lo que tocaba en el plan</summary>
+      ${recetaPlan}
+    </details>`;
+}
+
+function abrirComida(fecha, tipo) {
+  vistaComida = 'ver';
+  estadoCopia = null;
+  abrirHoja(`${NOMBRES_DE_COMIDA[tipo]} · ${fechaCorta(fecha)}`, () => hojaComida(fecha, tipo));
+}
+
+function volverAVerComida() {
+  vistaComida = 'ver';
+  estadoCopia = null;
+  const hoja = document.querySelector('#hoja .hoja');
+  if (hoja) hoja.scrollTop = 0;
 }
 
 function abrirCuello() {
@@ -191,7 +303,8 @@ function filaAgua(fecha, registro) {
 
 function filaItem(fecha, item, registro) {
   const hecho = itemHecho(item, registro);
-  const detalle = [item.hora, item.detalle].filter(Boolean).join(' · ');
+  const cambio = cambioDeComida(fecha, item.id, registro);
+  const detalle = [item.hora, cambio ? `Comiste: ${escapar(nombreDelCambio(cambio))}` : item.detalle].filter(Boolean).join(' · ');
   return `
     <li class="item ${hecho ? 'hecho' : ''}">
       <button type="button" class="item-fila" data-accion="marcar" data-fecha="${fecha}" data-item="${item.id}" aria-pressed="${hecho}">
@@ -423,6 +536,46 @@ export const acciones = {
   'ver-comida'({ fecha, tipo }) {
     abrirComida(fecha, tipo);
   },
+  'comi-otra'() {
+    vistaComida = 'elegir';
+    estadoCopia = null;
+    refrescarHoja();
+    const hoja = document.querySelector('#hoja .hoja');
+    if (hoja) hoja.scrollTop = 0;
+    document.getElementById('otra-comida')?.focus({ preventScroll: true });
+  },
+  'cancelar-otra'() {
+    volverAVerComida();
+    refrescarHoja();
+  },
+  'comi-receta'({ fecha, tipo, receta }) {
+    guardarCambio(fecha, tipo, { receta });
+    volverAVerComida();
+    return 'redibujar';
+  },
+  'comi-texto'({ fecha, tipo }) {
+    const entrada = document.getElementById('otra-comida');
+    const texto = textoLimpio(entrada?.value);
+    if (!texto) {
+      entrada?.focus();
+      entrada?.setAttribute('aria-invalid', 'true');
+      return undefined;
+    }
+    guardarCambio(fecha, tipo, { texto });
+    volverAVerComida();
+    return 'redibujar';
+  },
+  'volver-plan'({ fecha, tipo }) {
+    borrarCambio(fecha, tipo);
+    volverAVerComida();
+    return 'redibujar';
+  },
+  'preguntar-claude'({ fecha, tipo }) {
+    copiarTexto(mensajeParaClaude(fecha, tipo)).then((pudo) => {
+      estadoCopia = pudo ? 'copiado' : 'manual';
+      refrescarHoja();
+    });
+  },
   'ver-cuello'() {
     abrirCuello();
   },
@@ -433,3 +586,10 @@ export const acciones = {
     cerrarHoja();
   },
 };
+
+// "Enter" en el casillero de "¿Qué comiste?" guarda
+document.addEventListener('keydown', (evento) => {
+  if (evento.key !== 'Enter' || evento.target.id !== 'otra-comida') return;
+  evento.preventDefault();
+  document.querySelector('[data-accion="comi-texto"]')?.click();
+});
