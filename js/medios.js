@@ -7,6 +7,7 @@
 // =====================================================================
 
 import { achicarFoto, borrarRegistro, guardarRegistro, leerTodos } from './fotos.js';
+import { tieneFotoReal } from './fotos-reales.js';
 
 const MAXIMO_VIDEO = 60 * 1024 * 1024; // 60 MB
 
@@ -41,7 +42,7 @@ export function htmlMedio(clave) {
   return `<img class="medio-propio" src="${m.url}" alt="">`;
 }
 
-// Los botones "Poner mi foto o video" y "Volver al dibujo"
+// Los botones "Poner mi foto o video" y "Volver a la foto" (o "al dibujo")
 export function botonesMedio(clave, nombre) {
   const tiene = medios.has(clave);
   const texto = mensaje.clave === clave ? mensaje.texto : '';
@@ -51,7 +52,7 @@ export function botonesMedio(clave, nombre) {
         📷 ${tiene ? 'Cambiar mi foto o video' : 'Poner mi foto o video'}
         <input type="file" accept="image/*,video/*" class="visualmente-oculto" data-medio="${clave}" aria-label="Elegir una foto o un video para ${nombre}">
       </label>
-      ${tiene ? `<button type="button" class="boton boton-chico" data-accion="quitar-medio" data-clave="${clave}">Volver al dibujo</button>` : ''}
+      ${tiene ? `<button type="button" class="boton boton-chico" data-accion="quitar-medio" data-clave="${clave}">${tieneFotoReal(clave) ? 'Volver a la foto original' : 'Volver al dibujo'}</button>` : ''}
     </div>
     <p class="chico" role="status">${texto}</p>`;
 }
@@ -85,7 +86,7 @@ document.addEventListener('change', (evento) => {
 
 export const acciones = {
   'quitar-medio'({ clave }) {
-    if (!confirm('¿Sacar tu foto o video y volver al dibujo?')) return;
+    if (!confirm(`¿Sacar tu foto o video y volver ${tieneFotoReal(clave) ? 'a la foto original' : 'al dibujo'}?`)) return;
     mensaje = { clave, texto: '' };
     borrarRegistro('medios', clave).then(cargarMedios).catch((error) => console.warn(error));
   },

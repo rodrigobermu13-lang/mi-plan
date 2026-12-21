@@ -24,7 +24,11 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/progreso.js` | La pestaña Progreso: entrenamientos hechos, tests con gráfico, cintura, fotos y copia de seguridad. |
 | `js/fotos.js` | Guarda las fotos en el celular (IndexedDB) y las achica a 1280 px. |
 | `js/dibujos.js` | Dibujos simples hechos para la app: muñequito de palitos para cada ejercicio (2 posiciones que se turnan) y un plato para cada receta. No usan imágenes de nadie. |
-| `js/medios.js` | Tu propia foto o video para cada ejercicio y receta (reemplaza al dibujo). |
+| `js/medios.js` | Tu propia foto o video para cada ejercicio y receta (reemplaza a la foto o al dibujo). |
+| `js/fotos-reales.js` | Muestra la foto real de Pixabay de cada receta y ejercicio, con el crédito del autor y el cartel "Foto de referencia". |
+| `js/fotos-lista.js` | La lista de fotos reales (la arma sola `herramientas/fotos.mjs`). |
+| `herramientas/fotos.mjs` | Busca y baja las fotos de Pixabay (necesita la clave gratis en `PIXABAY_KEY`). |
+| `fotos/` | Las fotos reales y `CREDITOS.md` con el autor de cada una. |
 | `js/avisos.js` | Activa los avisos en el iPhone y arma el código para GitHub. |
 | `herramientas/enviar-aviso.mjs` | Lo corre GitHub para mandar cada aviso (no lo corrés vos). |
 | `.github/workflows/avisos.yml` | Los horarios de los avisos (en UTC, Uruguay + 3 h). |
@@ -71,7 +75,7 @@ La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json
 
 1. Si cambian los horarios o el calendario en `js/plan.js`, volver a generar
    los recordatorios con `npm run recordatorios` (hace falta Node.js).
-2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v8` a `v9`), para
+2. Subir el número de `VERSION` en `sw.js` (por ejemplo de `v9` a `v10`), para
    que el iPhone se entere de que hay una versión nueva. Si se agrega un archivo
    nuevo, sumarlo también a la lista `ARCHIVOS` de `sw.js`.
 
@@ -80,7 +84,22 @@ La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json
 - Los dibujos de ejercicios y platos están hechos con código para esta app (sin derechos de terceros).
 - Los emojis son los del sistema del celular.
 - Las fotos y videos que ponés vos quedan solo en tu celular.
-- Si más adelante se suman fotos de bancos gratuitos (por ejemplo Pixabay), cada una va a llevar el nombre del autor y el link a la foto.
+- Fotos reales: vienen de [Pixabay](https://pixabay.com/) con su [licencia de contenido](https://pixabay.com/service/license-summary/) (gratis, también para uso comercial). Cada foto muestra el nombre del autor y el link, y la lista completa está en `fotos/CREDITOS.md`.
+- Si para un ejercicio no hay foto exacta, se usa la más parecida con el cartel "Foto de referencia".
+- Orden de cada imagen: tu foto o video → la foto real → el dibujo.
+
+### Cómo se bajan las fotos reales
+
+1. Sacar la clave gratis de Pixabay y cargarla como variable `PIXABAY_KEY` en la
+   configuración del entorno de Claude Code (nunca en el código ni en el chat).
+2. `NODE_USE_ENV_PROXY=1 node herramientas/fotos.mjs buscar` baja candidatas a
+   `.fotos-trabajo/` (no se sube) y arma `.fotos-trabajo/hoja.html` para mirarlas.
+3. Anotar las elegidas en `herramientas/fotos-elegidas.json`
+   (`{ "receta:pure": { "id": 12345, "referencia": false } }`). Revisar cada una:
+   que sea foto (no generada con IA), sin marcas visibles, y que se parezca a la receta.
+4. `NODE_USE_ENV_PROXY=1 node herramientas/fotos.mjs elegir` baja las elegidas a
+   `fotos/`, arma `js/fotos-lista.js`, la lista de `sw.js` y `fotos/CREDITOS.md`.
+5. Subir `VERSION` en `sw.js` y `VERSION_APP` en `js/app.js`.
 
 ## Avisos (notificaciones)
 

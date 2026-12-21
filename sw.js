@@ -10,7 +10,7 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
@@ -29,6 +29,8 @@ const ARCHIVOS = [
   'js/entrenar.js',
   'js/entrenos.js',
   'js/fotos.js',
+  'js/fotos-lista.js',
+  'js/fotos-reales.js',
   'js/hoy.js',
   'js/ingredientes.js',
   'js/medios.js',
@@ -44,6 +46,9 @@ const ARCHIVOS = [
   'iconos/apple-touch-icon.png',
   'iconos/icono-192.png',
   'iconos/icono-512.png',
+  // Las fotos reales (esta lista la arma herramientas/fotos.mjs)
+  // FOTOS-INICIO
+  // FOTOS-FIN
 ];
 
 // 1) Instalación: guardar todo (pidiendo siempre la versión más nueva)

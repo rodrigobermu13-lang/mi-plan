@@ -17,7 +17,8 @@ import {
 } from './plan.js';
 import { registroDelDia } from './datos.js';
 import { dibujoDePaso, dibujoDeTest, dibujoEjercicio } from './dibujos.js';
-import { botonesMedio, htmlMedio } from './medios.js';
+import { botonesMedio, htmlMedio, tieneMedio } from './medios.js';
+import { creditoFoto, htmlFotoReal } from './fotos-reales.js';
 import { tarjetaDelDia } from './hoy.js';
 import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, refrescarHoja } from './util.js';
 import {
@@ -39,9 +40,9 @@ let dolorAbierto = null; // lo que muestra la hoja de "Me duele"
 // Pedacitos de pantalla
 // ---------------------------------------------------------------------
 
-// La imagen de arriba: tu foto o video si pusiste uno, si no el dibujo, si no el emoji
+// La imagen de arriba: tu foto o video si pusiste uno, si no la foto real, si no el dibujo, si no el emoji
 function miniatura(emoji, color, { insignia, etiqueta, clase = '', dibujo = null, clave = null } = {}) {
-  const imagen = (clave && htmlMedio(clave)) || (dibujo && dibujoEjercicio(dibujo))
+  const imagen = (clave && (htmlMedio(clave) || htmlFotoReal(clave))) || (dibujo && dibujoEjercicio(dibujo))
     || `<span class="emoji-grande" aria-hidden="true">${emoji}</span>`;
   return `
     <div class="miniatura ${clase}" style="--color:${color}">
@@ -411,6 +412,7 @@ function htmlEjercicio(id, version, fecha) {
   return `
     <article class="receta">
       ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-receta', dibujo: id, clave: `ejercicio:${id}` })}
+      ${tieneMedio(`ejercicio:${id}`) ? '' : creditoFoto(`ejercicio:${id}`)}
       ${botonesMedio(`ejercicio:${id}`, ejercicio.nombre)}
       <h3>${ejercicio.nombre}</h3>
       <p class="rinde">${E.textoObjetivo(id, version)}${ejercicio.ritmo ? ` · ${ejercicio.ritmo}` : ''}</p>

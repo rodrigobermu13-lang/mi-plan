@@ -16,7 +16,8 @@ import {
 } from './compras.js';
 import { abrirHoja, fechaCorta, mesCorto } from './util.js';
 import { dibujoComida } from './dibujos.js';
-import { botonesMedio, htmlMedio } from './medios.js';
+import { botonesMedio, htmlMedio, tieneMedio } from './medios.js';
+import { creditoFoto, htmlFotoReal } from './fotos-reales.js';
 
 export const COLOR_COMIDA = {
   desayuno: '#f6b93b',
@@ -80,9 +81,9 @@ function htmlEnCasa(id) {
     : '<p class="en-casa-aviso en-casa-ok">🏠 Con lo que marcaste en casa, tenés todo para hacerla.</p>';
 }
 
-// La imagen de una receta: tu foto o video si pusiste uno; si no, el dibujo del plato
+// La imagen de una receta: tu foto o video si pusiste uno; si no, la foto real; si no, el dibujo del plato
 export function imagenDeReceta(id) {
-  return htmlMedio(`receta:${id}`) || dibujoComida(id, RECETAS[id].emoji);
+  return htmlMedio(`receta:${id}`) || htmlFotoReal(`receta:${id}`) || dibujoComida(id, RECETAS[id].emoji);
 }
 
 export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
@@ -94,6 +95,7 @@ export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
       <div class="miniatura miniatura-receta" style="--color:${color}">
         ${imagenDeReceta(id)}
       </div>
+      ${tieneMedio(`receta:${id}`) ? '' : creditoFoto(`receta:${id}`)}
       ${botonesMedio(`receta:${id}`, receta.nombre)}
       <h3>${receta.nombre}</h3>
       ${receta.rinde ? `<p class="rinde">${receta.rinde}</p>` : ''}
