@@ -37,5 +37,6 @@ export function creditoFoto(clave) {
     ? `<a href="${escapar(foto.pagina)}" target="_blank" rel="noopener">${escapar(foto.fuente)}</a>`
     : escapar(foto.fuente);
   return `<p class="credito-foto">📸 Foto: ${autor} en ${fuente} · ${escapar(foto.licencia)}${
-    foto.referencia ? '<br>Es una foto de referencia: se parece, pero no es exactamente este ejercicio. Guiate por el texto.' : ''}</p>`;
+    foto.referencia ? `<br>Es una foto de referencia: se parece, pero no es exactamente ${
+      clave.startsWith('receta:') ? 'este plato. Guiate por los ingredientes y los pasos.' : 'este ejercicio. Guiate por el texto.'}` : ''}</p>`;
 }

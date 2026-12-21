@@ -10,7 +10,7 @@
 // versión nueva y te muestra el botón "Actualizar".
 // =====================================================================
 
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `mi-plan-${VERSION}`;
 
 // Todos los archivos que forman la app
@@ -48,6 +48,59 @@ const ARCHIVOS = [
   'iconos/icono-512.png',
   // Las fotos reales (esta lista la arma herramientas/fotos.mjs)
   // FOTOS-INICIO
+  'fotos/receta-avena-banana.jpg',
+  'fotos/receta-tostadas-huevo.jpg',
+  'fotos/receta-licuado-completo.jpg',
+  'fotos/receta-yogur-fruta-avena.jpg',
+  'fotos/receta-fruta-yogur.jpg',
+  'fotos/receta-tostada-queso-tomate.jpg',
+  'fotos/receta-huevo-duro-fruta.jpg',
+  'fotos/receta-licuado-fruta.jpg',
+  'fotos/receta-pop-casero.jpg',
+  'fotos/receta-helado-banana.jpg',
+  'fotos/receta-manzana-air-fryer.jpg',
+  'fotos/receta-snack-media-manana.jpg',
+  'fotos/receta-milanesa.jpg',
+  'fotos/receta-milanesa-napolitana.jpg',
+  'fotos/receta-pure.jpg',
+  'fotos/receta-papas-air-fryer.jpg',
+  'fotos/receta-hamburguesa.jpg',
+  'fotos/receta-pizza-casera.jpg',
+  'fotos/receta-pizza-pan-arabe.jpg',
+  'fotos/receta-bauru.jpg',
+  'fotos/receta-pollo-horno.jpg',
+  'fotos/receta-arroz-pollo.jpg',
+  'fotos/receta-arroz-salteado.jpg',
+  'fotos/receta-fideos-tuco.jpg',
+  'fotos/receta-fideos-pollo.jpg',
+  'fotos/receta-guiso-lentejas.jpg',
+  'fotos/receta-omelette.jpg',
+  'fotos/receta-tortilla-papa.jpg',
+  'fotos/receta-pollo-plancha.jpg',
+  'fotos/receta-ensalada-completa.jpg',
+  'fotos/receta-panchos.jpg',
+  'fotos/receta-kebab-pollo.jpg',
+  'fotos/receta-burritos-churrasco.jpg',
+  'fotos/receta-ensalada.jpg',
+  'fotos/ejercicio-isometria-muneca.jpg',
+  'fotos/ejercicio-curl-muneca.jpg',
+  'fotos/ejercicio-curl-inverso.jpg',
+  'fotos/ejercicio-remo-marco.jpg',
+  'fotos/ejercicio-remo-mochila.jpg',
+  'fotos/ejercicio-mochila-toalla.jpg',
+  'fotos/ejercicio-ranita.jpg',
+  'fotos/ejercicio-plancha-inclinada.jpg',
+  'fotos/ejercicio-pseudo-plancha.jpg',
+  'fotos/ejercicio-hollow.jpg',
+  'fotos/ejercicio-pike.jpg',
+  'fotos/ejercicio-diamante.jpg',
+  'fotos/ejercicio-plancha-dedos.jpg',
+  'fotos/ejercicio-zancada.jpg',
+  'fotos/ejercicio-mochila-una-mano.jpg',
+  'fotos/ejercicio-sentadilla-pausa.jpg',
+  'fotos/ejercicio-pinza-botella.jpg',
+  'fotos/ejercicio-puente.jpg',
+  'fotos/ejercicio-talones.jpg',
   // FOTOS-FIN
 ];
 
