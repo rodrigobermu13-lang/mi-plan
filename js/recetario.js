@@ -18,6 +18,7 @@ import { abrirHoja, fechaCorta, mesCorto } from './util.js';
 import { dibujoComida } from './dibujos.js';
 import { botonesMedio, htmlMedio, tieneMedio } from './medios.js';
 import { creditoFoto, htmlFotoReal } from './fotos-reales.js';
+import { FECHA_DE_PRECIOS, SUPERS, costo, enOferta, pesos, preciosDe, totales } from './precios.js';
 
 export const COLOR_COMIDA = {
   desayuno: '#f6b93b',
@@ -248,8 +249,23 @@ function rangoDeSemana(semana) {
   return m1 === m2 ? `${d1} al ${d2} ${m2}` : `${d1} ${m1} al ${d2} ${m2}`;
 }
 
+// "$ 479 · Ta-Ta" y, si el otro súper también lo tiene, su precio para comparar
+function lineaDePrecio(p) {
+  if (!p?.mejor) return '<span class="item-precio sin-precio">Sin precio en Ta-Ta ni en El Clon</span>';
+  const otro = Object.keys(SUPERS).find((s) => s !== p.mejor.super && p.porSuper[s]);
+  const partes = [
+    `<strong>${pesos(costo(p.mejor))}</strong> en ${SUPERS[p.mejor.super].nombre}`,
+    enOferta(p.mejor) ? '<span class="oferta">oferta</span>' : '',
+    otro ? `<span class="otro-super">${SUPERS[otro].nombre}: ${pesos(costo(p.porSuper[otro]))}</span>` : '',
+    p.soloAlternativa ? '<span class="otro-super">(alternativa)</span>' : '',
+    p.opcional ? '<span class="otro-super">opcional, no se suma</span>' : '',
+  ].filter(Boolean);
+  return `<span class="item-precio">${partes.join(' · ')}</span>`;
+}
+
 function filaCompra(numero, item, tachados, para = '') {
   const hecho = Boolean(tachados[item.id]);
+  const precios = preciosDe(item.id);
   return `
     <li class="item ${hecho ? 'hecho' : ''}">
       <button type="button" class="item-fila" data-accion="compras-tachar" data-semana="${numero}" data-item="${item.id}" aria-pressed="${hecho}">
@@ -257,9 +273,64 @@ function filaCompra(numero, item, tachados, para = '') {
         <span class="item-textos">
           <span class="item-nombre">${item.texto}</span>
           ${para ? `<span class="item-detalle">Para: ${para}</span>` : ''}
+          ${lineaDePrecio(precios)}
         </span>
       </button>
+      ${precios?.opciones.length ? `<button type="button" class="item-extra" data-accion="compras-precios" data-item="${item.id}" data-texto="${item.texto}">Precios y alternativas ›</button>` : ''}
     </li>`;
+}
+
+// La hoja con los productos de cada súper y las alternativas
+function htmlOpcion(o, esMejor) {
+  const cantidad = o.unidades === 1 ? '' : `${String(o.unidades).replace('.', ',')} × ${pesos(o.precio)} = `;
+  return `
+    <li class="opcion-precio ${esMejor ? 'la-mejor' : ''}">
+      <span class="super-chip super-${o.super}">${SUPERS[o.super].nombre}</span>
+      ${esMejor ? '<span class="mejor-chip">La más barata</span>' : ''}
+      <strong class="opcion-nombre">${o.nombre}</strong>
+      <span class="opcion-costo">${cantidad}<strong>${pesos(costo(o))}</strong>
+        ${enOferta(o) ? `<span class="oferta">oferta</span> <s>${pesos(o.precioLista * o.unidades)}</s>` : ''}</span>
+      ${o.nota ? `<span class="opcion-nota">${o.nota}</span>` : ''}
+      ${o.url ? `<a class="opcion-enlace" href="${o.url}" target="_blank" rel="noopener">Ver en la página de ${SUPERS[o.super].nombre} ›</a>` : ''}
+    </li>`;
+}
+
+function hojaPrecios(itemId) {
+  const p = preciosDe(itemId);
+  const bases = p.opciones.filter((o) => o.rol === 'base');
+  const alternativas = p.opciones.filter((o) => o.rol !== 'base');
+  return `
+    ${p.despensa ? '<p class="nota-chica">🏺 Es de despensa: dura varias semanas. Si te queda, no lo compres.</p>' : ''}
+    ${p.opcional ? '<p class="nota-chica">Es opcional en el plan: no se suma al total.</p>' : ''}
+    ${bases.length ? `<h4 class="subtitulo-hoja">Lo que pide el plan</h4>
+      <ul class="opciones-precio">${bases.map((o) => htmlOpcion(o, o === p.mejor)).join('')}</ul>` : ''}
+    ${alternativas.length ? `<h4 class="subtitulo-hoja">Alternativas</h4>
+      <ul class="opciones-precio">${alternativas.map((o) => htmlOpcion(o, o === p.mejor)).join('')}</ul>` : ''}
+    <p class="nota-chica">Precios de la página web de cada súper, del ${fechaPrecios()}. Pueden cambiar, y en el local pueden ser otros (sobre todo en El Clon, que no muestra el stock).</p>`;
+}
+
+function fechaPrecios() {
+  const [a, m, d] = FECHA_DE_PRECIOS.split('-').map(Number);
+  return `${d}/${m}/${a}`;
+}
+
+function tarjetaTotal(ids, tachados) {
+  const t = totales(ids, tachados);
+  const tata = t.porSuper.tata;
+  return `
+    <div class="total-compras">
+      <p class="total-titulo">Total de la semana</p>
+      <p class="total-monto">${pesos(t.mejor)}</p>
+      <p class="chico">Comprando cada cosa donde está más barata (Ta-Ta y El Clon).</p>
+      <ul class="total-lineas">
+        ${t.enCarrito ? `<li><span>Ya en el carrito</span><strong>${pesos(t.enCarrito)}</strong></li>` : ''}
+        <li><span>Todo en Ta-Ta${tata.conAlternativa ? ` (${tata.conAlternativa} con alternativa)` : ''}${tata.faltan ? `, sin ${tata.faltan} que no tiene` : ''}</span><strong>${pesos(tata.total)}</strong></li>
+        ${t.ahorroClon ? `<li><span>Lo que ahorrás comprando ${t.cosasClon} cosas de almacén en El Clon</span><strong>${pesos(t.ahorroClon)}</strong></li>` : ''}
+        ${t.despensa ? `<li><span>Si ya tenés lo de despensa (sal, especias, aceite, harina...)</span><strong>${pesos(t.mejor - t.despensa)}</strong></li>` : ''}
+        ${t.opcional ? `<li><span>Lo opcional, aparte</span><strong>${pesos(t.opcional)}</strong></li>` : ''}
+      </ul>
+      <p class="nota-chica">Precios de las páginas web del ${fechaPrecios()}. Pueden cambiar. Tocá "Precios y alternativas" en cada cosa para ver opciones más baratas.</p>
+    </div>`;
 }
 
 function menuDeLaSemana(numero) {
@@ -301,6 +372,7 @@ function seccionCompras(hoy) {
           <span style="width:${Math.round((hechos / todos.length) * 100)}%"></span>
         </div>
       </div>
+      ${tarjetaTotal(todos.map((i) => i.id), tachados)}
       ${panchos ? `<p class="nota-panchos">🌭 Esta semana hay panchos (${fechaCorta(panchos)}): se suman al final de la lista.</p>` : ''}
       ${bloques.join('')}
       ${extras.length ? `
@@ -383,6 +455,9 @@ export const acciones = {
   'compras-tachar'({ semana, item }) {
     tacharItem(Number(semana), item);
     return 'redibujar';
+  },
+  'compras-precios'({ item, texto }) {
+    abrirHoja(texto, () => hojaPrecios(item));
   },
   'compras-destachar'({ semana }) {
     destacharSemana(Number(semana));

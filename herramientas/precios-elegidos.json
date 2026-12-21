@@ -1,0 +1,1042 @@
+{
+ "nota": "Qué producto se eligió para cada cosa de la lista (los id son los de js/compras.js). \"buscar\" es el texto con el que se vuelve a encontrar el producto; \"unidades\" es cuántos paquetes (o kilos) hacen falta en la semana; \"despensa\" es lo que dura varias semanas. \"opcional\" es lo que el plan marca como opcional: no se suma al total.",
+ "items": {
+  "carnes-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "18714",
+     "buscar": "Suprema De Pollo Congeladas 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": ""
+    },
+    {
+     "super": "tata",
+     "id": "164133",
+     "buscar": "Muslo Corto De Pollo Congelado",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Muslo en vez de suprema: más barato"
+    }
+   ]
+  },
+  "carnes-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "117481",
+     "buscar": "Carne Picada Premium 400 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Bandeja de 400 g"
+    },
+    {
+     "super": "tata",
+     "id": "155525",
+     "buscar": "Carne Picada Congelada 800 g 1 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "800 g congelada: más barata por kilo, no dice \"magra\""
+    }
+   ]
+  },
+  "carnes-3": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "23375",
+     "buscar": "Nalga Especial 1 Kg",
+     "unidades": 0.5,
+     "rol": "base",
+     "nota": "Precio por kilo: ½ kg son 2 o 3 bifes"
+    },
+    {
+     "super": "tata",
+     "id": "8438",
+     "buscar": "Nalga Feteada Envasado Al Vacío Para Milanesa",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Ya feteada para milanesa, unos 900 g (sobra para congelar)"
+    }
+   ]
+  },
+  "carnes-4": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1419",
+     "buscar": "Huevos Colorados TaTa 15 U",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Vienen 15"
+    },
+    {
+     "super": "tata",
+     "id": "163899",
+     "buscar": "Huevo Rosado Premium Prodhin 12 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "La docena justa"
+    },
+    {
+     "super": "tata",
+     "id": "19073",
+     "buscar": "Huevos Pack Familiar Oferta 30 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "30 huevos: más barato por huevo, para 2 semanas"
+    }
+   ]
+  },
+  "lacteos-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1280",
+     "buscar": "Leche Fresca Conaprole Entera 1 L",
+     "unidades": 3,
+     "rol": "base",
+     "nota": "3 de 1 litro"
+    },
+    {
+     "super": "tata",
+     "id": "121425",
+     "buscar": "Leche Ultra Entera TaTa 1 L",
+     "unidades": 3,
+     "rol": "alternativa",
+     "nota": "Larga vida: dura más sin abrir"
+    },
+    {
+     "super": "clon",
+     "id": "24766",
+     "buscar": "LECHE LARGA VIDA BLANCANUBE 1L ENTERA",
+     "unidades": 3,
+     "rol": "base",
+     "nota": "Larga vida, 3 de 1 litro"
+    }
+   ]
+  },
+  "lacteos-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "2575",
+     "buscar": "Yogur Yogurísimo Natural Sin Azúcar 190 g",
+     "unidades": 4,
+     "rol": "base",
+     "nota": "4 potes de 190 g"
+    },
+    {
+     "super": "tata",
+     "id": "9968",
+     "buscar": "Yogur Yogurisimo Natural Sin Azúcar 460 g",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "2 potes grandes de 460 g: más barato por gramo"
+    }
+   ]
+  },
+  "lacteos-3": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8010",
+     "buscar": "Queso Danbo Conaprole 100 G",
+     "unidades": 1.5,
+     "rol": "base",
+     "nota": "Precio de 100 g: pedí 150 g en la fiambrería"
+    },
+    {
+     "super": "tata",
+     "id": "174135",
+     "buscar": "Queso Tonadita Danbo En Fetas 120 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Paquete de 120 g ya en fetas"
+    }
+   ]
+  },
+  "lacteos-4": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "7990",
+     "buscar": "Queso Muzzarella Conaprole 100 G",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "Precio de 100 g: pedí 200 g"
+    },
+    {
+     "super": "tata",
+     "id": "17319",
+     "buscar": "Muzzarella Rallada Farming 200 G",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Ya rallada, 200 g"
+    }
+   ]
+  },
+  "lacteos-5": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "876",
+     "buscar": "Queso Rallado Conaprole Sobre 80 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Sobre de 80 g"
+    },
+    {
+     "super": "tata",
+     "id": "3937",
+     "buscar": "Queso Rallado Conaprole Sobre 40 G",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Sobre chico de 40 g"
+    }
+   ]
+  },
+  "verduras-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1367",
+     "buscar": "Papa Rosada 1 Kg",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "2 kg"
+    }
+   ]
+  },
+  "verduras-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "3823",
+     "buscar": "Cebolla 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 kg"
+    },
+    {
+     "super": "tata",
+     "id": "3825",
+     "buscar": "Cebolla Colorada 500 G",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "Colorada, 2 de 500 g"
+    }
+   ]
+  },
+  "verduras-3": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "3816",
+     "buscar": "Zanahoria 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 kg"
+    },
+    {
+     "super": "tata",
+     "id": "1368",
+     "buscar": "Zanahoria Bolsa 500 G",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "En bolsa, 2 de 500 g"
+    }
+   ]
+  },
+  "verduras-4": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "3832",
+     "buscar": "Tomate 500 G",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "2 de 500 g"
+    },
+    {
+     "super": "tata",
+     "id": "169427",
+     "buscar": "Tomate Express 1 Kg",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Tomate Express, 1 kg"
+    }
+   ]
+  },
+  "verduras-5": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1376",
+     "buscar": "Zapallo Kabutia 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Precio por kilo"
+    },
+    {
+     "super": "tata",
+     "id": "3818",
+     "buscar": "Boniato Arapey 1 Kg",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Boniato, precio por kilo"
+    }
+   ]
+  },
+  "verduras-6": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8453",
+     "buscar": "Lechuga Mantecosa De Invernáculo 1 U",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 planta"
+    },
+    {
+     "super": "tata",
+     "id": "8645",
+     "buscar": "Lechuga Crespa Invernáculo 1 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Lechuga crespa"
+    },
+    {
+     "super": "tata",
+     "id": "3843",
+     "buscar": "Repollo Blanco 1 Kg",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Repollo, precio por kilo"
+    }
+   ]
+  },
+  "verduras-7": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8354",
+     "buscar": "Limón 500 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Bolsa de 500 g (son más de 2)"
+    }
+   ]
+  },
+  "verduras-8": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1377",
+     "buscar": "Morrón Rojo 500 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Bandeja de 500 g"
+    },
+    {
+     "super": "tata",
+     "id": "146160",
+     "buscar": "Morron Verde 1 Kg",
+     "unidades": 0.5,
+     "rol": "alternativa",
+     "nota": "Morrón verde, ½ kg: más barato que el rojo"
+    }
+   ]
+  },
+  "frutas-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "21655",
+     "buscar": "Banana Ecuador Dole 1 Kg",
+     "unidades": 1.5,
+     "rol": "base",
+     "nota": "1,5 kg"
+    }
+   ]
+  },
+  "frutas-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "3802",
+     "buscar": "Durazno 1 Kg",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "Durazno, 2 kg"
+    },
+    {
+     "super": "tata",
+     "id": "171064",
+     "buscar": "Durazno Petaca kg",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "Durazno petaca, 2 kg"
+    },
+    {
+     "super": "tata",
+     "id": "8439",
+     "buscar": "Manzana Cripps Pink 1 Kg",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "Manzana, 2 kg"
+    },
+    {
+     "super": "tata",
+     "id": "1356",
+     "buscar": "Naranja 1 Kg",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "Naranja, 2 kg: la más barata"
+    }
+   ]
+  },
+  "almacen-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "11679",
+     "buscar": "Avena TaTa 400 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "400 g"
+    },
+    {
+     "super": "tata",
+     "id": "495",
+     "buscar": "Avena Instantánea Puritas 200 G",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Paquete chico de 200 g"
+    },
+    {
+     "super": "clon",
+     "id": "30263",
+     "buscar": "AVENA LAMINADA DUKITA 1KG",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 kg: rinde más de una semana"
+    }
+   ]
+  },
+  "almacen-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "3463",
+     "buscar": "Arroz Patna Vida 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 kg"
+    },
+    {
+     "super": "tata",
+     "id": "1430",
+     "buscar": "Arroz Blanco TaTa 1 Kg",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "1 kg"
+    }
+   ]
+  },
+  "almacen-3": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "173202",
+     "buscar": "Fideos Aída Tirabuzones 400 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "400 g"
+    },
+    {
+     "super": "tata",
+     "id": "3434",
+     "buscar": "Fideos Natural TaTa Tirabuzón 400 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "400 g"
+    },
+    {
+     "super": "clon",
+     "id": "1197",
+     "buscar": "FIDEOS LAS ACACIAS AL HUEVO SPAGHETTI DE 500 GRS",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "500 g"
+    }
+   ]
+  },
+  "almacen-4": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1434",
+     "buscar": "Lentejas TaTa 420 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "420 g"
+    },
+    {
+     "super": "tata",
+     "id": "173068",
+     "buscar": "Lentejas Inalpa Remojadas 300 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Ya remojadas: se cocinan más rápido"
+    },
+    {
+     "super": "clon",
+     "id": "21556",
+     "buscar": "LENTEJAS 450 GR METRO",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "450 g"
+    },
+    {
+     "super": "clon",
+     "id": "65152",
+     "buscar": "Lenteja 300 Grs. Inalpa",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Ya remojadas"
+    }
+   ]
+  },
+  "almacen-5": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "10920",
+     "buscar": "Pulpa De Tomate TaTa Tamizada 1.02 Kg",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "2 cajas de 1 kg"
+    },
+    {
+     "super": "tata",
+     "id": "412",
+     "buscar": "Pulpa De Tomate Tamizada Pontevedra 1.02 Kg",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "2 cajas de 1 kg"
+    },
+    {
+     "super": "clon",
+     "id": "30296",
+     "buscar": "PULPA SALSA TOMATE CONDIMENTADA DON PERITA 1020G",
+     "unidades": 2,
+     "rol": "alternativa",
+     "nota": "Viene condimentada (no es pulpa sola)"
+    },
+    {
+     "super": "clon",
+     "id": "6568",
+     "buscar": "PULPA DE TOMATE GOURMET 1030G CONCENTRADA",
+     "unidades": 2,
+     "rol": "base",
+     "nota": "2 cajas de 1 kg"
+    }
+   ]
+  },
+  "almacen-6": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "135197",
+     "buscar": "Pan Rallado Morixe 500 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "500 g"
+    },
+    {
+     "super": "clon",
+     "id": "31592",
+     "buscar": "PAN RALLADO SAN AGUSTIN 500GR",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "500 g"
+    }
+   ]
+  },
+  "almacen-7": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "173796",
+     "buscar": "Harina TaTa 0 1 Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 kg"
+    },
+    {
+     "super": "tata",
+     "id": "3386",
+     "buscar": "Harina 0000 CaÃ±uelas 1 Kg",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "0000, 1 kg"
+    },
+    {
+     "super": "clon",
+     "id": "22016",
+     "buscar": "HARINA TRIGO LAS ACACIAS 0000 1 KG",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "0000, 1 kg"
+    }
+   ]
+  },
+  "almacen-8": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "1448",
+     "buscar": "Pan Lacteado TaTa 500 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Pan lacteado 500 g"
+    },
+    {
+     "super": "tata",
+     "id": "164061",
+     "buscar": "Pan Blanco Bauducco 390 G",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Pan blanco 390 g"
+    }
+   ]
+  },
+  "almacen-9": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "805",
+     "buscar": "Rapiditas Tradicional Bimbo 10 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "No hay pan árabe en ninguno de los dos: las rapiditas sirven de base"
+    }
+   ]
+  },
+  "almacen-10": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "173080",
+     "buscar": "Choclo En Grano Ideal 300 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "300 g"
+    },
+    {
+     "super": "tata",
+     "id": "1337",
+     "buscar": "Choclo En Grano TaTa 300 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "300 g"
+    },
+    {
+     "super": "clon",
+     "id": "11732",
+     "buscar": "CHOCLO EN GRANO PEQUEÑA GRANJA LATA 300G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "300 g"
+    }
+   ]
+  },
+  "almacen-11": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8298",
+     "buscar": "Aceite De Girasol TaTa 900 ml",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Girasol 900 ml"
+    },
+    {
+     "super": "tata",
+     "id": "85928",
+     "buscar": "Aceite De Soja Condesa Bot 900 Ml",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Soja 900 ml: más barato"
+    },
+    {
+     "super": "clon",
+     "id": "63051",
+     "buscar": "ACEITE GIRASOL BIDON 5L OPTIMO",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Bidón de 5 litros: dura muchas semanas"
+    }
+   ]
+  },
+  "almacen-12": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "149560",
+     "buscar": "Sal Fina Tresal 500G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "500 g"
+    },
+    {
+     "super": "clon",
+     "id": "81255",
+     "buscar": "SAL FINA PAQ. 500G SEK YODOFLUORADA",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "500 g"
+    }
+   ]
+  },
+  "almacen-13": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8309",
+     "buscar": "Condimento Orégano TaTa 25 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    },
+    {
+     "super": "clon",
+     "id": "945016",
+     "buscar": "Orégano Dukita 30g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "30 g"
+    },
+    {
+     "super": "clon",
+     "id": "10145",
+     "buscar": "Orégano Cosecha Dorada 15g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Sobre chico de 15 g"
+    }
+   ]
+  },
+  "almacen-14": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8311",
+     "buscar": "Condimento Pimentón TaTa 25 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    },
+    {
+     "super": "clon",
+     "id": "10146",
+     "buscar": "Pimentón Cosecha Dorada 25g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    }
+   ]
+  },
+  "almacen-15": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "clon",
+     "id": "30964",
+     "buscar": "AJO EN POLVO DEL REY POTE 100G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Pote de 100 g"
+    },
+    {
+     "super": "tata",
+     "id": "3824",
+     "buscar": "Ajo",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "En Ta-Ta no hay ajo en polvo: ajo fresco (1 cabeza)"
+    }
+   ]
+  },
+  "almacen-16": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "79455",
+     "buscar": "Condimento Canela Molida TaTa 25 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    },
+    {
+     "super": "clon",
+     "id": "31407",
+     "buscar": "CANELA MOLIDA 25G EL EMIGRANTE",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    }
+   ]
+  },
+  "almacen-17": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "6997",
+     "buscar": "Condimento Comino Molido La Manchega 25 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    },
+    {
+     "super": "clon",
+     "id": "32802",
+     "buscar": "Comino molido El Emigrante 25g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "25 g"
+    }
+   ]
+  },
+  "almacen-18": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "153772",
+     "buscar": "Aderezo Mostaza Pontevedra 200 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "200 g"
+    },
+    {
+     "super": "clon",
+     "id": "4971",
+     "buscar": "MOSTAZA ODERICH D/P 200G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "200 g"
+    }
+   ]
+  },
+  "almacen-19": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "50516",
+     "buscar": "Levadura Seca Instantanea TaTa 11 g",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Sobre de 11 g"
+    }
+   ]
+  },
+  "almacen-20": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "clon",
+     "id": "91823",
+     "buscar": "MAIZ PISINGALLO LA ABUNDANCIA 200G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "200 g (en Ta-Ta no hay)"
+    }
+   ],
+   "opcional": true
+  },
+  "almacen-21": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "11683",
+     "buscar": "Cacao 100% Nestle 200 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Cacao 100 %, 200 g"
+    },
+    {
+     "super": "clon",
+     "id": "91826",
+     "buscar": "CACAO AMARGO LA ABUNDANCIA 200G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "200 g"
+    }
+   ],
+   "opcional": true
+  },
+  "panchos-1": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "87683",
+     "buscar": "Frankfurters Doña Coca Cortos 8 U",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "8 panchos"
+    },
+    {
+     "super": "tata",
+     "id": "7918",
+     "buscar": "Frankfurters Sarubbi 4 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "4 panchos"
+    }
+   ]
+  },
+  "panchos-2": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "9799",
+     "buscar": "Pan De Viena TaTa 8 U",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "En Ta-Ta se llama pan de Viena; 8 panes"
+    }
+   ]
+  },
+  "extra-cheddar": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "13194",
+     "buscar": "Queso Cheddar Conaprole al Vacío",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Unos 115 g"
+    },
+    {
+     "super": "tata",
+     "id": "174156",
+     "buscar": "Queso Tonadita Chedar En Fetas 120 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "En fetas, 120 g"
+    }
+   ]
+  },
+  "extra-jamon": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "164137",
+     "buscar": "Jamon Cocido York Ottonello 1Kg",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Precio de 100 g en la fiambrería"
+    },
+    {
+     "super": "tata",
+     "id": "839",
+     "buscar": "Jamón Cocido Sarubbi Feteado Al Vacío 200 g",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Paquete de 200 g ya feteado"
+    }
+   ]
+  },
+  "extra-churrasco": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "8529",
+     "buscar": "Churrasco De Cuadril Envasado Al VacÃ­o 940 G",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "Unos 940 g"
+    }
+   ]
+  },
+  "extra-tortillas": {
+   "despensa": false,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "169331",
+     "buscar": "Tortillas Harina De Trigo Fajitas Tia Rosa 240 Gr",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "240 g"
+    },
+    {
+     "super": "tata",
+     "id": "805",
+     "buscar": "Rapiditas Tradicional Bimbo 10 U",
+     "unidades": 1,
+     "rol": "alternativa",
+     "nota": "Rapiditas, 10 unidades"
+    }
+   ]
+  },
+  "extra-laurel": {
+   "despensa": true,
+   "opciones": [
+    {
+     "super": "tata",
+     "id": "7817",
+     "buscar": "Laurel Bolsita 1 U",
+     "unidades": 1,
+     "rol": "base",
+     "nota": "1 bolsita"
+    }
+   ]
+  }
+ }
+}

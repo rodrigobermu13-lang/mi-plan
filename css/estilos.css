@@ -1771,3 +1771,53 @@ body.con-jugador { overflow: hidden; }
 .lista-cambios li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--borde); }
 .lista-cambios .cuando { font-size: 14px; color: var(--texto-2); }
 .lista-cambios .en-vez { color: var(--texto-2); }
+
+/* ---------- Precios de la lista de compras ---------- */
+
+.item-precio { font-size: 15px; color: var(--texto-2); }
+.item-precio strong { color: var(--texto); }
+.item.hecho .item-precio strong { color: var(--texto-2); }
+.item-precio .oferta, .opcion-costo .oferta { color: var(--ok); font-weight: 700; }
+.item-precio.sin-precio { color: var(--alerta); }
+
+.total-compras {
+  margin: 4px 0 16px;
+  padding: 16px;
+  border-radius: var(--radio);
+  background: var(--superficie-2);
+}
+.total-titulo { margin: 0; font-weight: 700; color: var(--texto-2); }
+.total-monto { margin: 2px 0 4px; font-size: 40px; font-weight: 800; line-height: 1.1; }
+.total-compras .chico { margin: 0; color: var(--texto-2); }
+.total-lineas { list-style: none; margin: 12px 0 0; padding: 0; }
+.total-lineas li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--borde); }
+.total-lineas li span { color: var(--texto-2); }
+.total-lineas li strong { white-space: nowrap; }
+.total-compras .nota-chica { margin: 10px 0 0; }
+
+.opciones-precio { list-style: none; margin: 0 16px 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.opcion-precio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--superficie-2);
+  border: 2px solid transparent;
+}
+.opcion-precio.la-mejor { border-color: var(--ok); }
+.super-chip, .mejor-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.super-tata { background: #e4002b; color: #fff; }
+.super-clon { background: #ffd200; color: #111; }
+.mejor-chip { background: var(--ok); color: #0f0f0f; }
+.opcion-nombre, .opcion-costo, .opcion-nota, .opcion-enlace { flex-basis: 100%; }
+.opcion-costo { font-size: 17px; }
+.opcion-costo s { color: var(--texto-2); }
+.opcion-nota { font-size: 15px; color: var(--texto-2); }
+.opcion-enlace { color: #3ea6ff; font-weight: 600; font-size: 15px; min-height: 32px; display: flex; align-items: center; }

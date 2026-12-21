@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Mi Plan: app de alimentación y entrenamiento (PWA)",
   "scripts": {
-    "recordatorios": "node herramientas/generar-ics.mjs"
+    "recordatorios": "node herramientas/generar-ics.mjs",
+    "precios": "node herramientas/precios.mjs actualizar"
   }
 }

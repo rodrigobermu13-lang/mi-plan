@@ -34,6 +34,10 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `herramientas/enviar-aviso.mjs` | Lo corre GitHub para mandar cada aviso (no lo corrés vos). |
 | `.github/workflows/avisos.yml` | Los horarios de los avisos (en UTC, Uruguay + 3 h). |
 | `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
+| `js/precios.js` | Los precios de la lista de compras: lo más barato de cada súper, las alternativas y el total de la semana. |
+| `js/precios-lista.js` | Los precios de Ta-Ta y El Clon (lo arma solo `herramientas/precios.mjs`). |
+| `herramientas/precios.mjs` | Busca los precios en las páginas de Ta-Ta y El Clon. |
+| `herramientas/precios-elegidos.json` | Qué producto se eligió para cada cosa de la lista, y sus alternativas. |
 | `js/compras.js` | La lista de compras semanal tal cual el plan (los panchos, solo las semanas que hay). |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
 | `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
@@ -101,6 +105,26 @@ La **copia de seguridad** (Progreso → Copia de seguridad) es un archivo `.json
 4. `NODE_USE_ENV_PROXY=1 node herramientas/fotos.mjs elegir` baja las elegidas a
    `fotos/`, arma `js/fotos-lista.js`, la lista de `sw.js` y `fotos/CREDITOS.md`.
 5. Subir `VERSION` en `sw.js` y `VERSION_APP` en `js/app.js`.
+
+### Cómo se actualizan los precios
+
+Los precios salen de las páginas web de Ta-Ta (www.tata.com.uy) y El Clon
+(www.elclon.com.uy); en Claude Code tienen que estar permitidas en la red del entorno.
+El Clon no vende frescos (carne, lácteos, verdura, fruta): de ahí sale solo el almacén.
+
+1. `NODE_USE_ENV_PROXY=1 npm run precios` vuelve a buscar el precio de hoy de cada
+   producto elegido y arma `js/precios-lista.js` (con la fecha de los precios).
+   Si un producto ya no aparece, lo avisa al final: hay que elegir otro.
+2. Para elegir otros productos: `NODE_USE_ENV_PROXY=1 node herramientas/precios.mjs buscar`
+   guarda todo lo que encuentra en `herramientas/precios-candidatos.json` (no se sube).
+   Anotar el elegido en `herramientas/precios-elegidos.json`: `super` (`tata` o `clon`),
+   `id`, `buscar` (el nombre exacto, para volver a encontrarlo), `unidades` (cuántos
+   paquetes o kilos por semana), `rol` (`base` = lo que pide el plan, `alternativa`)
+   y `nota`. `despensa: true` es lo que dura varias semanas; `opcional: true` no se suma al total.
+3. En Ta-Ta, lo que se vende por kilo trae el precio del paquete y el de lista por kilo:
+   la herramienta pasa el de lista a precio del paquete. Evitar los productos por kilo
+   donde los dos precios no cierran (por ejemplo, pollo de 2,6 kg a $ 219).
+4. Subir `VERSION` en `sw.js` y `VERSION_APP` en `js/app.js`.
 
 ## Avisos (notificaciones)
 
