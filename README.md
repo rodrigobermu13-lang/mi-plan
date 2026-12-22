@@ -70,6 +70,8 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 | `mi-plan:ajustes:v1` | Si los pitidos están prendidos o apagados. |
 | `mi-plan:en-casa:v1` | Los ingredientes que marcaste en "¿Qué tengo en casa?". |
 | `mi-plan:compras:v1` | Lo que tachaste en la lista de compras de cada semana. |
+| `mi-plan:compras-ajustes:v1` | El presupuesto semanal (empieza en $ 3.000) y si el modo económico está prendido. |
+| `mi-plan:despensa:v1` | Lo de despensa que marcaste como "Lo tengo" (no se suma al total). |
 | `mi-plan:cintura:v1` | Las medidas de cintura (centímetros por día). |
 
 Las fotos no van en localStorage (pesan mucho): van a IndexedDB, en la base `mi-plan` (almacén `fotos-progreso`; el almacén `medios` queda para tus fotos y videos de ejercicios y recetas).

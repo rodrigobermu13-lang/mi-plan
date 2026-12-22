@@ -9,6 +9,7 @@
 // =====================================================================
 
 import { FECHA_DE_PRECIOS, PRECIOS } from './precios-lista.js';
+import { cajon } from './datos.js';
 
 export { FECHA_DE_PRECIOS };
 
@@ -53,10 +54,43 @@ export function preciosDe(itemId) {
   };
 }
 
+// La opción que se cuenta: en modo económico, la más barata de todas
+// (aunque sea una alternativa); si no, la más barata de lo que pide el plan
+export function opcionElegida(p, economico) {
+  if (!p?.mejor) return null;
+  return economico ? masBarata(p.opciones) : p.mejor;
+}
+
+// ---------------------------------------------------------------------
+// Lo que se guarda: el presupuesto, el modo económico y lo que tenés de despensa
+// ---------------------------------------------------------------------
+
+export const PRESUPUESTO_INICIAL = 3000;
+const ajustes = cajon('mi-plan:compras-ajustes:v1', { presupuesto: PRESUPUESTO_INICIAL, economico: true });
+const despensa = cajon('mi-plan:despensa:v1', {});
+
+export const leerAjustes = () => ({ presupuesto: PRESUPUESTO_INICIAL, economico: true, ...ajustes.leer() });
+export function cambiarAjustes(cambios) {
+  ajustes.guardar({ ...leerAjustes(), ...cambios });
+}
+
+export const loTengo = (id) => Boolean(despensa.leer()[id]);
+export function cambiarLoTengo(id) {
+  const todo = { ...despensa.leer() };
+  if (todo[id]) delete todo[id];
+  else todo[id] = true;
+  despensa.guardar(todo);
+}
+
+// ---------------------------------------------------------------------
 // Totales de una lista de cosas (los ids de la lista de compras)
-export function totales(ids, tachados = {}) {
+//   total: lo que hay que gastar (sin lo opcional ni lo que ya tenés)
+//   totalPlan: lo mismo, pero con lo que pide el plan (sin modo económico)
+// ---------------------------------------------------------------------
+
+export function totales(ids, { tachados = {}, economico = false } = {}) {
   const t = {
-    mejor: 0, despensa: 0, opcional: 0, enCarrito: 0, ahorroClon: 0, cosasClon: 0, sinPrecio: [],
+    total: 0, totalPlan: 0, enCarrito: 0, yaTenes: 0, opcional: 0, ahorroClon: 0, cosasClon: 0, sinPrecio: [],
     porSuper: Object.fromEntries(Object.keys(SUPERS).map((id) => [id, { total: 0, faltan: 0, conAlternativa: 0 }])),
   };
   for (const id of ids) {
@@ -65,14 +99,18 @@ export function totales(ids, tachados = {}) {
       t.sinPrecio.push(id);
       continue;
     }
-    const monto = costo(p.mejor);
-    if (tachados[id]) t.enCarrito += monto;
+    const monto = costo(opcionElegida(p, economico));
     if (p.opcional) { // lo opcional no se suma al total
       t.opcional += monto;
       continue;
     }
-    t.mejor += monto;
-    if (p.despensa) t.despensa += monto;
+    if (p.despensa && loTengo(id)) { // lo que ya tenés en casa, tampoco
+      t.yaTenes += monto;
+      continue;
+    }
+    t.total += monto;
+    t.totalPlan += costo(p.mejor);
+    if (tachados[id]) t.enCarrito += monto;
     for (const s of Object.keys(SUPERS)) {
       if (p.reemplazo[s]) t.porSuper[s].total += costo(p.reemplazo[s]);
       else t.porSuper[s].faltan++;

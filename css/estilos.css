@@ -1781,14 +1781,13 @@ body.con-jugador { overflow: hidden; }
 .item-precio.sin-precio { color: var(--alerta); }
 
 .total-compras {
-  margin: 4px 0 16px;
+  margin: 0 16px 16px;
   padding: 16px;
   border-radius: var(--radio);
   background: var(--superficie-2);
 }
-.total-titulo { margin: 0; font-weight: 700; color: var(--texto-2); }
-.total-monto { margin: 2px 0 4px; font-size: 40px; font-weight: 800; line-height: 1.1; }
-.total-compras .chico { margin: 0; color: var(--texto-2); }
+.total-titulo { margin: 0; font-weight: 700; color: var(--texto-2); font-size: 15px; }
+.total-monto { margin: 0; font-size: 36px; font-weight: 800; line-height: 1.1; }
 .total-lineas { list-style: none; margin: 12px 0 0; padding: 0; }
 .total-lineas li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--borde); }
 .total-lineas li span { color: var(--texto-2); }
@@ -1821,3 +1820,202 @@ body.con-jugador { overflow: hidden; }
 .opcion-costo s { color: var(--texto-2); }
 .opcion-nota { font-size: 15px; color: var(--texto-2); }
 .opcion-enlace { color: #3ea6ff; font-weight: 600; font-size: 15px; min-height: 32px; display: flex; align-items: center; }
+
+/* ---------- Compras compacta: presupuesto, modo económico y categorías ---------- */
+
+.total-fila { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.presupuesto-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.barra-presupuesto { height: 10px; margin-top: 10px; border-radius: 999px; background: #3a3a3a; overflow: hidden; }
+.barra-presupuesto span { display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+.se-pasa .barra-presupuesto span { background: var(--alerta); }
+.total-estado { margin: 8px 0 0; font-weight: 700; }
+.alcanza .total-estado { color: var(--ok); }
+.se-pasa .total-estado { color: var(--alerta); }
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--borde);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.interruptor-texto { display: flex; flex-direction: column; }
+.interruptor-texto span { font-size: 14px; color: var(--texto-2); }
+.interruptor-boton {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: #555;
+  transition: background 0.2s;
+}
+.interruptor-boton::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.interruptor[aria-checked="true"] .interruptor-boton { background: var(--ok); }
+.interruptor[aria-checked="true"] .interruptor-boton::after { transform: translateX(20px); }
+.total-detalle { margin-top: 4px; }
+.total-detalle summary { min-height: 40px; align-items: center; font-size: 15px; }
+
+.categoria-compras { border-top: 1px solid var(--borde); }
+.categoria-compras > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  list-style: none;
+  cursor: pointer;
+}
+.categoria-compras > summary::-webkit-details-marker { display: none; }
+.categoria-compras > summary::after {
+  content: '›';
+  font-size: 24px;
+  color: var(--texto-2);
+  transition: transform 0.2s;
+}
+.categoria-compras[open] > summary::after { transform: rotate(90deg); }
+.categoria-emoji { font-size: 22px; }
+.categoria-nombre { flex: 1; display: flex; flex-direction: column; font-weight: 700; font-size: 17px; }
+.categoria-nombre small { font-weight: 400; font-size: 14px; color: var(--texto-2); }
+.categoria-subtotal { font-weight: 700; }
+
+.item-compra { display: flex; align-items: center; }
+.item-compra .item-fila { flex: 1; min-height: 56px; padding: 6px 4px 6px 16px; gap: 12px; }
+.item-compra .item-nombre { font-size: 17px; }
+.item-precio .cambio { color: #3ea6ff; }
+.boton-precios {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-right: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--texto-2);
+  font-size: 26px;
+  cursor: pointer;
+}
+.boton-precios:active { background: #2a2a2a; }
+.chip-tengo {
+  flex: none;
+  min-width: 82px;
+  padding: 4px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--texto-2);
+}
+.chip-tengo.si { background: var(--ok); border-color: var(--ok); color: #0f0f0f; }
+.no-hace-falta { margin-top: 12px; margin-bottom: 12px; }
+.form-presupuesto .campo-numero input { width: 180px; }
+
+/* ---------- Hoy compacta ---------- */
+
+.tarjeta-video.compacta { display: grid; grid-template-columns: 112px 1fr; align-items: stretch; }
+.tarjeta-video.compacta .miniatura { aspect-ratio: auto; min-height: 100px; }
+.tarjeta-video.compacta .miniatura .letra-grande { font-size: 56px; }
+.tarjeta-video.compacta .miniatura .etiqueta { display: none; }
+.tarjeta-video.compacta .miniatura .insignia { right: 6px; bottom: 6px; font-size: 12px; }
+.tarjeta-video.compacta .info { padding: 10px 14px; align-self: center; }
+.tarjeta-video.compacta h3 { font-size: 19px; }
+.tarjeta-video.compacta .info p {
+  margin-top: 2px;
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.comida-fila { display: flex; align-items: center; gap: 8px; }
+.comida-fila .comida { flex: 1; grid-template-columns: 104px 1fr; gap: 12px; }
+.comida-fila .comida-nombre { font-size: 17px; }
+.comida-fila .comida-ver { font-size: 14px; }
+.tilde-comida {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #5a5a5a;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.tilde-comida svg { width: 24px; height: 24px; fill: #0f0f0f; }
+.tilde-comida.hecha { background: var(--ok); border-color: var(--ok); }
+
+.checklist .item-fila { min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+.item-resumen .item-detalle { font-size: 14px; }
+
+.desplegable-almanaque { margin: 4px 16px 0; }
+.desplegable-almanaque > summary { min-height: 44px; align-items: center; }
+.desplegable-almanaque .almanaque { margin-left: 0; margin-right: 0; }
+
+.desplegable-ajustes {
+  margin: 24px 16px 0;
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.desplegable-ajustes > summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.desplegable-ajustes[open] { padding-bottom: 12px; }
+.desplegable-ajustes .tarjeta { margin-left: 12px; margin-right: 12px; }
+
+/* ---------- Tarjetas que se abren y se cierran (Entrenar) ---------- */
+
+.desplegable-tarjeta > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.desplegable-tarjeta > summary::-webkit-details-marker { display: none; }
+.desplegable-tarjeta > summary::after { content: '›'; font-size: 24px; color: var(--texto-2); transition: transform 0.2s; }
+.desplegable-tarjeta[open] > summary::after { transform: rotate(90deg); }
+.desplegable-tarjeta[open] > summary { margin-bottom: 8px; }
+.tarjeta-video.compacta .fila-botones { margin-top: 8px; flex-wrap: wrap; }
+.tarjeta-video.compacta .fila-botones .boton { min-height: 44px; padding: 6px 12px; font-size: 16px; }

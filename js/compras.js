@@ -10,6 +10,7 @@
 import { cajon } from './datos.js';
 import { menuDelDia } from './menu.js';
 import { RECETAS } from './recetas.js';
+import { NECESITA } from './ingredientes.js';
 import { SEMANAS, sumarDias } from './plan.js';
 
 export const LISTA_DE_COMPRAS = [
@@ -104,6 +105,66 @@ const EXTRAS = [
 ];
 
 // ---------------------------------------------------------------------
+// Lista inteligente: cada cosa aparece solo si alguna receta de la semana
+// la usa. "ingredientes" son los de js/ingredientes.js; "recetas", las que
+// la piden aunque no la cuenten como imprescindible. Lo que no está acá
+// (aceite, sal, especias) aparece siempre: es de despensa.
+// ---------------------------------------------------------------------
+
+const USADO_EN = {
+  'carnes-1': { ingredientes: ['pollo'] },
+  'carnes-2': { ingredientes: ['carne-picada'] },
+  'carnes-3': { ingredientes: ['bife'] },
+  'carnes-4': { ingredientes: ['huevos'] },
+  'lacteos-1': { ingredientes: ['leche'] },
+  'lacteos-2': { ingredientes: ['yogur'] },
+  'lacteos-3': { ingredientes: ['queso'] },
+  'lacteos-4': { ingredientes: ['mozzarella'] },
+  'lacteos-5': { recetas: ['fideos-tuco'] },
+  'verduras-1': { ingredientes: ['papa'] },
+  'verduras-2': { ingredientes: ['cebolla'] },
+  'verduras-3': { ingredientes: ['zanahoria'] },
+  'verduras-4': { ingredientes: ['tomate'], recetas: ['hamburguesa'] },
+  'verduras-5': { ingredientes: ['zapallo'] },
+  'verduras-6': { ingredientes: ['lechuga'], recetas: ['hamburguesa'] },
+  'verduras-7': { ingredientes: ['limon'] },
+  'verduras-8': { ingredientes: ['morron'] },
+  'frutas-1': { ingredientes: ['banana'] },
+  'frutas-2': { ingredientes: ['fruta', 'manzana'] },
+  'almacen-1': { ingredientes: ['avena'] },
+  'almacen-2': { ingredientes: ['arroz'] },
+  'almacen-3': { ingredientes: ['fideos'] },
+  'almacen-4': { ingredientes: ['lentejas'] },
+  'almacen-5': { ingredientes: ['pulpa'] },
+  'almacen-6': { ingredientes: ['pan-rallado'] },
+  'almacen-7': { ingredientes: ['harina'] },
+  'almacen-8': { ingredientes: ['pan'], recetas: ['hamburguesa'] },
+  'almacen-9': { ingredientes: ['pan-arabe'] },
+  'almacen-10': { ingredientes: ['choclo'] },
+  'almacen-18': { ingredientes: ['mostaza'], recetas: ['hamburguesa'] },
+  'almacen-19': { ingredientes: ['levadura'] },
+  'almacen-20': { ingredientes: ['pisingallo'] },
+  'almacen-21': { recetas: ['helado-banana'] },
+};
+
+// Los ingredientes que usan las recetas de la semana (en un "o", cuentan todos)
+function ingredientesDeLaSemana(recetas) {
+  const usados = new Set();
+  for (const id of recetas.keys()) {
+    for (const item of NECESITA[id] || []) {
+      for (const ingrediente of [item].flat()) usados.add(ingrediente);
+    }
+  }
+  return usados;
+}
+
+export function haceFaltaEnLaSemana(itemId, recetas, ingredientes = ingredientesDeLaSemana(recetas)) {
+  const uso = USADO_EN[itemId];
+  if (!uso) return true;
+  return (uso.ingredientes || []).some((i) => ingredientes.has(i)) || (uso.recetas || []).some((r) => recetas.has(r));
+}
+
+// ---------------------------------------------------------------------
 // Semanas
 // ---------------------------------------------------------------------
 
@@ -135,9 +196,17 @@ export function recetasDeLaSemana(numero) {
 // La lista armada para una semana
 export function listaDeLaSemana(numero) {
   const recetas = recetasDeLaSemana(numero);
+  const ingredientes = ingredientesDeLaSemana(recetas);
+  const noHaceFalta = [];
   const categorias = LISTA_DE_COMPRAS.map((c) => ({
     ...c,
-    items: c.items.map((texto, i) => ({ id: `${c.id}-${i + 1}`, texto })),
+    items: c.items
+      .map((texto, i) => ({ id: `${c.id}-${i + 1}`, texto }))
+      .filter((item) => {
+        const falta = haceFaltaEnLaSemana(item.id, recetas, ingredientes);
+        if (!falta) noHaceFalta.push(item);
+        return falta;
+      }),
   }));
   const panchos = recetas.has('panchos') ? recetas.get('panchos') : null;
   if (panchos) {
@@ -154,7 +223,7 @@ export function listaDeLaSemana(numero) {
       texto: extra.nombre,
       para: extra.recetas.map((r) => RECETAS[r].nombre).join(', '),
     }));
-  return { categorias, extras, panchos };
+  return { categorias, extras, panchos, noHaceFalta };
 }
 
 // ---------------------------------------------------------------------

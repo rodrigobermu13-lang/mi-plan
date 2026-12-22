@@ -64,8 +64,9 @@ function descripcionDelDia(dia) {
 }
 
 // Si no hay enlace, la tarjeta no se puede tocar (por ejemplo, en Entrenar)
-export function tarjetaDelDia(dia, enlace) {
-  const abrir = enlace ? `<a class="tarjeta-video" href="${enlace}">` : '<div class="tarjeta-video">';
+export function tarjetaDelDia(dia, enlace, compacta = false) {
+  const clase = `tarjeta-video ${compacta ? 'compacta' : ''}`;
+  const abrir = enlace ? `<a class="${clase}" href="${enlace}">` : `<div class="${clase}">`;
   const cerrar = enlace ? '</a>' : '</div>';
   return `
     ${abrir}
@@ -127,16 +128,17 @@ function listaDeComidas(fecha) {
     const hecha = Boolean(registro[comida.tipo]);
     const cambio = cambioDeComida(fecha, comida.tipo, registro);
     return `
-      <li>
+      <li class="comida-fila">
         <button type="button" class="comida ${hecha ? 'hecha' : ''}" data-accion="ver-comida" data-fecha="${fecha}" data-tipo="${comida.tipo}">
           ${miniaturaDeComida(comida, cambio)}
           <span class="comida-textos">
-            <span class="comida-tipo">${NOMBRES_DE_COMIDA[comida.tipo]}${hecha ? ' · <span class="ok">✓ Hecho</span>' : ''}</span>
+            <span class="comida-tipo">${NOMBRES_DE_COMIDA[comida.tipo]}</span>
             <span class="comida-nombre">${cambio ? escapar(nombreDelCambio(cambio)) : comida.texto}</span>
             ${cambio ? `<span class="comida-cambio">En vez de: ${comida.texto}</span>` : ''}
             <span class="comida-ver">${textoVer(comida, cambio)} ›</span>
           </span>
         </button>
+        <button type="button" class="tilde-comida ${hecha ? 'hecha' : ''}" data-accion="marcar" data-fecha="${fecha}" data-item="${comida.tipo}" aria-pressed="${hecha}" aria-label="${NOMBRES_DE_COMIDA[comida.tipo]} hecho">${hecha ? ICONO_TILDE : ''}</button>
       </li>`;
   });
   return `
@@ -319,15 +321,29 @@ function filaItem(fecha, item, registro) {
     </li>`;
 }
 
-function checklist(fecha) {
+const ES_COMIDA = new Set(['desayuno', 'almuerzo', 'merienda', 'cena']);
+
+// En Hoy las comidas se tildan en su lista: el checklist muestra el resto
+function checklist(fecha, sinComidas = false) {
   const registro = registroDelDia(fecha);
   const { hechos, total, estado } = estadoDelDia(fecha, registro);
   const porcentaje = Math.round((hechos / total) * 100);
   let mensaje = `${hechos} de ${total}`;
   if (estado === 'completo') mensaje = '¡Día cumplido! Ya tenés tu cruz ✕';
   else if (estado === 'medio') mensaje = `${hechos} de ${total} · ya pasaste la mitad`;
-  const filas = itemsDelDia(fecha).map((item) =>
-    item.tipo === 'agua' ? filaAgua(fecha, registro) : filaItem(fecha, item, registro));
+  const items = itemsDelDia(fecha);
+  const comidas = items.filter((i) => ES_COMIDA.has(i.id));
+  const filas = items
+    .filter((item) => !sinComidas || !ES_COMIDA.has(item.id))
+    .map((item) => (item.tipo === 'agua' ? filaAgua(fecha, registro) : filaItem(fecha, item, registro)));
+  const comidasHechas = comidas.filter((i) => itemHecho(i, registro)).length;
+  const lineaComidas = sinComidas && comidas.length
+    ? `<li class="item item-resumen ${comidasHechas === comidas.length ? 'hecho' : ''}"><div class="item-fila">
+        <span class="item-emoji" aria-hidden="true">🍽️</span>
+        <span class="item-textos"><span class="item-nombre">Comidas</span><span class="item-detalle">${comidasHechas} de ${comidas.length} (se tildan arriba)</span></span>
+        <span class="tilde" aria-hidden="true">${comidasHechas === comidas.length ? ICONO_TILDE : ''}</span>
+      </div></li>`
+    : '';
   return `
     <div class="checklist ${estado === 'completo' ? 'completo' : ''}">
       <div class="checklist-cabecera">
@@ -336,7 +352,7 @@ function checklist(fecha) {
           <span style="width:${porcentaje}%"></span>
         </div>
       </div>
-      <ul class="items">${filas.join('')}</ul>
+      <ul class="items">${lineaComidas}${filas.join('')}</ul>
     </div>`;
 }
 
@@ -381,6 +397,11 @@ function almanaque(hoy) {
     </div>`;
 }
 
+let almanaqueAbierto = false;
+document.addEventListener('toggle', (evento) => {
+  if (evento.target.classList?.contains('desplegable-almanaque')) almanaqueAbierto = evento.target.open;
+}, true);
+
 function seccionRacha(hoy) {
   const racha = rachaActual(hoy, registroDelDia);
   const { mejor, cumplidos, transcurridos } = resumenDeRachas(hoy, registroDelDia);
@@ -395,8 +416,11 @@ function seccionRacha(hoy) {
         <span>Mejor racha: ${mejor} · Cumplidos: ${cumplidos} de ${transcurridos}</span>
       </span>
     </div>
-    ${almanaque(hoy)}
-    <p class="nota-chica centrada">Tocá un día para ver o corregir lo que marcaste.</p>`;
+    <details class="desplegable desplegable-almanaque" ${almanaqueAbierto ? 'open' : ''}>
+      <summary>Ver el almanaque</summary>
+      ${almanaque(hoy)}
+      <p class="nota-chica centrada">Tocá un día para ver o corregir lo que marcaste.</p>
+    </details>`;
 }
 
 // ---------------------------------------------------------------------
@@ -465,6 +489,21 @@ function tarjetaRecordatorios() {
     </div>`;
 }
 
+// Recordatorios y avisos: se configuran una vez, así que van plegados
+let ajustesAbiertos = false;
+document.addEventListener('toggle', (evento) => {
+  if (evento.target.classList?.contains('desplegable-ajustes')) ajustesAbiertos = evento.target.open;
+}, true);
+
+function seccionAjustes() {
+  return `
+    <details class="desplegable-ajustes" ${ajustesAbiertos ? 'open' : ''}>
+      <summary>🔔 Recordatorios y avisos</summary>
+      ${tarjetaRecordatorios()}
+      ${tarjetaAvisos()}
+    </details>`;
+}
+
 // ---------------------------------------------------------------------
 // La pantalla completa
 // ---------------------------------------------------------------------
@@ -502,18 +541,17 @@ export function pantallaHoy(fecha) {
     </section>
     ${avisoDeDolor(fecha)}
     <h2 class="titulo-seccion">Te toca hoy</h2>
-    ${tarjetaDelDia(dia, '#entrenar')}
+    ${tarjetaDelDia(dia, '#entrenar', true)}
     ${tarjetaInstalar()}
     <h2 class="titulo-seccion">Comidas de hoy</h2>
     ${listaDeComidas(fecha)}
     <h2 class="titulo-seccion">Checklist de hoy</h2>
-    ${checklist(fecha)}
+    ${checklist(fecha, true)}
     <h2 class="titulo-seccion">Tu racha</h2>
     ${seccionRacha(fecha)}
     <h2 class="titulo-seccion">Próximos días</h2>
     ${filaProximosDias(sumarDias(fecha, 1), 7) || '<p class="tarjeta">Hoy es el último día del plan.</p>'}
-    ${tarjetaRecordatorios()}
-    ${tarjetaAvisos()}`;
+    ${seccionAjustes()}`;
 }
 
 // ---------------------------------------------------------------------

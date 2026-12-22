@@ -143,7 +143,8 @@ function htmlExtras(letra) {
   if (!extras.length) return '';
   return `
     <h2 class="titulo-seccion">Extras (opcionales)</h2>
-    <div class="tarjeta">
+    <details class="tarjeta desplegable-tarjeta">
+      <summary>${extras.length} ${extras.length === 1 ? 'ejercicio' : 'ejercicios'}, solo si te sobra energía</summary>
       <p class="chico">Solo si te sobra energía y no hay dolor. No hace falta anotarlos.</p>
       <ol class="pasos pasos-ejercicio">
         ${extras.map((x) => `
@@ -154,17 +155,18 @@ function htmlExtras(letra) {
             ${x.dificil ? `<span class="chico">Más difícil: ${x.dificil}</span>` : ''}
           </li>`).join('')}
       </ol>
-    </div>`;
+    </details>`;
 }
 
 function htmlCalentamiento() {
   return `
-    <div class="tarjeta">
+    <details class="tarjeta desplegable-tarjeta">
+      <summary>${CALENTAMIENTO.pasos.map((p) => p.emoji).join(' ')} · ${CALENTAMIENTO.pasos.length} ejercicios</summary>
       <p class="chico">${CALENTAMIENTO.cuando}.</p>
       <ol class="pasos pasos-ejercicio">
         ${CALENTAMIENTO.pasos.map((p) => `<li><strong>${p.emoji} ${p.nombre}</strong><span class="cantidad">${p.cantidad}</span></li>`).join('')}
       </ol>
-    </div>`;
+    </details>`;
 }
 
 function htmlTests(fecha, sinAntebrazos) {
@@ -305,7 +307,7 @@ function tarjetaCuello(fecha) {
   const seguir = activa && activa.fecha === fecha;
   return `
     <h2 class="titulo-seccion">Cuello y columna</h2>
-    <div class="tarjeta-video">
+    <div class="tarjeta-video compacta">
       ${miniatura('🧘', COLOR_CUELLO, { insignia: '5 MIN', etiqueta: `Todas las noches · ${HORARIOS.cuello}`, dibujo: 'gato-vaca' })}
       <div class="info">
         <h3>${CUELLO.nombre}${hecha ? ' <span class="ok">✓ Hecha hoy</span>' : ''}</h3>
@@ -330,7 +332,8 @@ function filaDeSesiones() {
 function htmlReglas() {
   return `
     <h2 class="titulo-seccion">Reglas</h2>
-    <div class="tarjeta">
+    <details class="tarjeta desplegable-tarjeta">
+      <summary>Las ${REGLAS.length} reglas, el material y las señales de alerta</summary>
       <ol class="reglas">${REGLAS.map((r) => `<li>${r}</li>`).join('')}</ol>
       <details class="desplegable">
         <summary>Material</summary>
@@ -342,7 +345,7 @@ function htmlReglas() {
         <ul class="lista-simple">${SENALES_DE_ALERTA.senales.map((s) => `<li>${s}</li>`).join('')}</ul>
         <p class="aviso-salud">${SENALES_DE_ALERTA.medico}</p>
       </details>
-    </div>`;
+    </details>`;
 }
 
 function contenidoDelDia(dia, fecha) {
@@ -382,7 +385,7 @@ export function pantallaEntrenar(fecha) {
   if (dia.enPlan) {
     html += `
       <h2 class="titulo-seccion">Hoy</h2>
-      ${tarjetaDelDia(dia, null)}
+      ${tarjetaDelDia(dia, null, true)}
       ${dia.entrena && dia.fase !== 'normal' ? `<p class="nota-chica con-margen">${FASES[dia.fase].nombre}: ${FASES[dia.fase].detalle}</p>` : ''}
       ${dia.entrena ? botonPrincipal(dia, fecha) + contenidoDelDia(dia, fecha) : tarjetaDescanso(dia, fecha)}`;
   } else {
