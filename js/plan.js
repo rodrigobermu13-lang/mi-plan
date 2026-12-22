@@ -61,7 +61,7 @@ const SEMANA_TIPO = { 1: 'A', 2: 'C', 3: 'B', 4: 'A', 5: 'C', 6: 'B' };
 export const FASES = {
   normal: {
     nombre: 'Base',
-    detalle: 'Series y repeticiones normales.',
+    detalle: 'Arrancás suave y cada ejercicio sube cuando llegás al máximo.',
   },
   progresion: {
     nombre: 'Progresión',

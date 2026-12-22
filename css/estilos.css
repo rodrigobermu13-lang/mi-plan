@@ -2065,3 +2065,4 @@ body.con-jugador { overflow: hidden; }
 .ritmo-bien { background: #1d2a22; color: var(--ok); }
 .ritmo-lento, .ritmo-rapido { background: #3a3000; color: var(--alerta); }
 .form-cuerpo .campo .chico { display: block; margin-bottom: 4px; }
+.paso-detalle.sube { color: var(--ok); font-weight: 600; }

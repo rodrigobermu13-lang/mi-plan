@@ -23,20 +23,82 @@ const ACTIVOS = {
   cuello: cajon('mi-plan:cuello-activo:v1', null),
 };
 
-const FASES_DE_PROGRESION = ['progresion', 'fuerte']; // semanas 5, 6 y 8
+// "Más difícil" se puede elegir desde la semana 3 (menos en la semana liviana)
+const SEMANA_DIFICIL = 3;
+const hayDificil = (dia) => dia.enPlan && dia.semana >= SEMANA_DIFICIL && dia.fase !== 'liviana';
 
 // ---------------------------------------------------------------------
-// Objetivos (series, repeticiones o segundos)
+// Objetivos que suben solos
+//   - La primera vez de cada ejercicio: el 60 % del objetivo del plan.
+//   - Cada vez que llegás al máximo en todas las series, la próxima sube
+//     un escalón (+1 o +2 repeticiones, +5 segundos), y nunca queda por
+//     debajo de lo que pide esa semana (60 %, 75 %, 90 % y 100 % desde la 4).
+//   - Si la mayoría de las series quedaron por debajo del mínimo, baja un escalón.
+//   - Tope: una vez y media el objetivo del plan (ahí conviene "Más difícil").
 // ---------------------------------------------------------------------
 
-export function objetivo(id, version = 'normal') {
+const RAMPA = { 1: 0.6, 2: 0.75, 3: 0.9 };
+const INICIO_FACIL = 0.6;
+const TOPE = 1.5;
+
+const rangoBase = (id, version) => {
   const ejercicio = EJERCICIOS[id];
   return version === 'dificil' && ejercicio.dificil?.rango ? ejercicio.dificil.rango : ejercicio.rango;
+};
+
+const escalon = (ejercicio) => (ejercicio.medida === 's' ? 5 : ejercicio.rango[1] >= 10 ? 2 : 1);
+
+function redondear(valor, medida) {
+  if (medida === 's') return Math.max(5, Math.round(valor / 5) * 5);
+  return Math.max(1, Math.round(valor));
 }
 
-export function textoObjetivo(id, version = 'normal') {
+function escalar([minimo, maximo], factor, medida) {
+  const a = redondear(minimo * factor, medida);
+  return [a, Math.max(a, redondear(maximo * factor, medida))];
+}
+
+const sumar = ([minimo, maximo], cuanto) => [minimo + cuanto, maximo + cuanto];
+const mayor = (x, y) => (x[1] >= y[1] ? x : y);
+const menor = (x, y) => (x[1] <= y[1] ? x : y);
+
+// El rango de una vez anterior (los registros viejos no lo tienen guardado)
+const rangoDe = (registro, id) => registro.rango || rangoBase(id, registro.version);
+
+// Cuánto te toca hoy y por qué: { rango, motivo, sube }
+export function progresoDe(id, version = 'normal', fecha = null) {
   const ejercicio = EJERCICIOS[id];
-  const [minimo, maximo] = objetivo(id, version);
+  const base = rangoBase(id, version);
+  if (!fecha) return { rango: base, motivo: '' };
+  const dia = diaDelPlan(fecha);
+  const factorSemana = dia.enPlan ? RAMPA[dia.semana] ?? 1 : 1;
+  const tope = escalar(base, TOPE, ejercicio.medida);
+  const piso = escalar(base, INICIO_FACIL * (version === 'dificil' ? 1 : 0.8), ejercicio.medida);
+  const anterior = registrosAnteriores(id, fecha).find((r) => (r.version || 'normal') === version && !r.cortado);
+
+  if (!anterior) {
+    const factor = version === 'dificil' ? Math.max(0.7, INICIO_FACIL) : Math.min(INICIO_FACIL, factorSemana);
+    return { rango: escalar(base, factor, ejercicio.medida), motivo: 'Primera vez: arrancás suave.' };
+  }
+  const antes = rangoDe(anterior, id);
+  if (llegoAlMaximo(anterior, id)) {
+    const subido = sumar(antes, escalon(ejercicio));
+    const rango = menor(mayor(subido, escalar(base, factorSemana, ejercicio.medida)), tope);
+    if (rango[1] <= antes[1]) return { rango: antes, motivo: 'Ya estás en el tope: probá "Más difícil".' };
+    return { rango, motivo: 'La vez anterior llegaste al máximo: hoy sube.', sube: true };
+  }
+  const bajo = anterior.series.filter((x) => x.valor < antes[0]).length;
+  if (anterior.series.length && bajo > anterior.series.length / 2) {
+    return { rango: mayor(sumar(antes, -escalon(ejercicio)), piso), motivo: 'La vez anterior costó: hoy un poco menos.' };
+  }
+  return { rango: antes, motivo: 'Igual que la vez anterior: llegá al máximo en todas para que suba.' };
+}
+
+export const objetivo = (id, version = 'normal', fecha = null) => progresoDe(id, version, fecha).rango;
+
+export function textoObjetivo(id, version = 'normal', fecha = null) {
+  const ejercicio = EJERCICIOS[id];
+  const [minimo, maximo] = objetivo(id, version, fecha);
   const cantidad = minimo === maximo ? `${minimo}` : `${minimo} a ${maximo}`;
   const unidad = ejercicio.medida === 's' ? 'segundos' : 'repeticiones';
   let texto = `${cantidad} ${unidad}`;
@@ -68,27 +130,26 @@ export function vezAnterior(id, antesDe) {
 export function llegoAlMaximo(registro, id) {
   if (!registro || registro.cortado || !registro.series?.length) return false;
   if (registro.series.length < (registro.planeadas || 0)) return false;
-  const [, maximo] = objetivo(id, registro.version);
+  const [, maximo] = rangoDe(registro, id);
   return registro.series.every((s) => s.valor >= maximo);
 }
 
-// Semanas 5, 6 y 8: "Más difícil" solo donde llegaste al máximo la vez anterior
+// Desde la semana 3: "Más difícil" cuando ya llegaste al objetivo completo del plan
 export function versionSugerida(id, fecha) {
   const ejercicio = EJERCICIOS[id];
-  const dia = diaDelPlan(fecha);
-  if (!ejercicio.dificil || !FASES_DE_PROGRESION.includes(dia.fase)) return { version: 'normal' };
+  if (!ejercicio.dificil || !hayDificil(diaDelPlan(fecha))) return { version: 'normal' };
   const anterior = vezAnterior(id, fecha);
   if (anterior?.version === 'dificil' && !anterior.cortado) {
     return { version: 'dificil', motivo: 'La vez anterior ya hiciste la versión más difícil.' };
   }
-  if (llegoAlMaximo(anterior, id)) {
-    return { version: 'dificil', motivo: 'La vez anterior llegaste al máximo en todas las series.' };
+  if (llegoAlMaximo(anterior, id) && rangoDe(anterior, id)[1] >= ejercicio.rango[1]) {
+    return { version: 'dificil', motivo: 'Ya llegás al objetivo completo del plan.' };
   }
   return { version: 'normal' };
 }
 
 export const sePuedeCambiarVersion = (id, fecha) =>
-  Boolean(EJERCICIOS[id].dificil) && FASES_DE_PROGRESION.includes(diaDelPlan(fecha).fase);
+  Boolean(EJERCICIOS[id].dificil) && hayDificil(diaDelPlan(fecha));
 
 export function entrenoDelDia(fecha) {
   return entrenos.leer()[fecha] || null;
@@ -234,7 +295,9 @@ function pasosDeSesion(letra, fase, sinAntebrazos, fecha) {
 
     const ids = bloque.ejercicios.filter((id) => !(sinAntebrazos && EJERCICIOS[id].antebrazos));
     if (!ids.length) continue;
-    const series = fase === 'liviana' ? 2 : bloque.series;
+    // Semana 1: una serie menos para arrancar suave (mínimo 2)
+    const primeraSemana = fecha && diaDelPlan(fecha).semana === 1;
+    const series = fase === 'liviana' ? 2 : primeraSemana ? Math.max(2, bloque.series - 1) : bloque.series;
     const infoBloque = { tipo: ids.length > 1 ? 'par' : 'simple', nombre: bloque.nombre || null, ejercicios: ids };
 
     for (let serie = 1; serie <= series; serie++) {
@@ -349,7 +412,9 @@ export function iniciarEntreno(fecha, tipo = 'sesion') {
     const todo = entrenos.leer();
     const registro = { sesion: dia.sesion, fase: dia.fase, ejercicios: {}, terminado: false };
     for (const id of Object.keys(planeadas)) {
-      registro.ejercicios[id] = { version: versiones[id], series: [], planeadas: planeadas[id] };
+      registro.ejercicios[id] = {
+        version: versiones[id], rango: objetivo(id, versiones[id], fecha), series: [], planeadas: planeadas[id],
+      };
     }
     todo[fecha] = registro;
     entrenos.guardar(todo);
@@ -390,6 +455,7 @@ export function cambiarVersion(estado, id) {
   const registro = todo[estado.fecha]?.ejercicios?.[id];
   if (registro) {
     registro.version = estado.versiones[id];
+    registro.rango = objetivo(id, registro.version, estado.fecha);
     entrenos.guardar(todo);
   }
   guardarActivo(estado);

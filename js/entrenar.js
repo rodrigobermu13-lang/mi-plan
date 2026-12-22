@@ -76,14 +76,14 @@ function colorDePaso(paso) {
 }
 
 // Minutos aproximados (para que sepas cuánto te va a llevar)
-function minutosAprox(pasos) {
+function minutosAprox(pasos, fecha = null) {
   let segundos = 0;
   for (const p of pasos) {
     if (p.tipo === 'descanso' || p.tipo === 'circuito') segundos += p.segundos;
     else if (p.tipo === 'tarea') segundos += p.segundos || 40;
     else if (p.tipo === 'test') segundos += 60;
     else if (p.tipo === 'serie') {
-      segundos += EJERCICIOS[p.ejercicio].medida === 's' ? E.objetivo(p.ejercicio)[1] + 15 : 45;
+      segundos += EJERCICIOS[p.ejercicio].medida === 's' ? E.objetivo(p.ejercicio, 'normal', fecha)[1] + 15 : 45;
     }
   }
   return Math.max(5, Math.round(segundos / 60 / 5) * 5);
@@ -106,7 +106,7 @@ function filaEjercicio(id, fecha, version, tachado = false) {
         ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-chica', dibujo: id, clave: `ejercicio:${id}` })}
         <span class="fila-textos">
           <span class="fila-nombre">${ejercicio.nombre}</span>
-          <span class="fila-objetivo">${tachado ? 'En pausa por dolor' : E.textoObjetivo(id, version)}</span>
+          <span class="fila-objetivo">${tachado ? 'En pausa por dolor' : E.textoObjetivo(id, version, fecha)}</span>
           ${textoAnterior && !tachado ? `<span class="fila-anterior">${textoAnterior}</span>` : ''}
         </span>
       </button>
@@ -212,7 +212,7 @@ function htmlResumen(fecha) {
   const hayMaximo = E.resumenDelEntreno(fecha).some((r) => r.alMaximo && EJERCICIOS[r.id].dificil);
   return `
     <ul class="resumen">${todo.join('')}</ul>
-    ${hayMaximo ? '<p class="nota-chica">🏆 = llegaste al máximo en todas las series. En las semanas 5, 6 y 8 la app te sugiere la versión más difícil de esos ejercicios.</p>' : ''}`;
+    ${hayMaximo ? '<p class="nota-chica">🏆 = llegaste al máximo en todas las series. La próxima vez esos ejercicios suben; cuando llegás al objetivo completo (desde la semana 3), te sugiere la versión más difícil.</p>' : ''}`;
 }
 
 function botonPrincipal(dia, fecha) {
@@ -237,7 +237,7 @@ function botonPrincipal(dia, fecha) {
   if (dia.test && dia.sesion) texto = 'Empezar: tests y sesión A';
   else if (dia.test) texto = 'Empezar los tests';
   const sinAntebrazos = Boolean(E.pausaDeAntebrazos() && E.diaTieneAntebrazos(fecha));
-  const minutos = minutosAprox(E.generarPasos(fecha, { sinAntebrazos }));
+  const minutos = minutosAprox(E.generarPasos(fecha, { sinAntebrazos }), fecha);
   return `
     <div class="acciones-entreno">
       <button type="button" class="boton boton-primario boton-grande" data-accion="empezar-entreno">▶ ${texto}</button>
@@ -355,6 +355,17 @@ function htmlReglas() {
         <p class="nota-chica">Al final: ${MATERIAL.join('; ').toLowerCase()}.</p>
       </details>
       <details class="desplegable">
+        <summary>Cómo suben los ejercicios</summary>
+        <ul class="lista-simple">
+          <li>La primera vez de cada ejercicio arrancás con el 60 % del objetivo, y la semana 1 tiene una serie menos.</li>
+          <li>Cada vez que llegás al máximo en todas las series, la próxima vez sube: +1 o +2 repeticiones, o +5 segundos.</li>
+          <li>Si te va bien, nunca quedás por debajo de lo que pide la semana: 60 %, 75 %, 90 % y desde la semana 4 el objetivo completo (hasta una vez y media).</li>
+          <li>Si la mayoría de las series quedaron por debajo del mínimo, la próxima baja un escalón.</li>
+          <li>Desde la semana 3, cuando ya llegás al objetivo completo, te sugiere la versión <strong>Más difícil</strong>.</li>
+        </ul>
+        <p class="nota-chica">Sube rápido solo si llegás bien: si algo duele, frená (regla de los tendones).</p>
+      </details>
+      <details class="desplegable">
         <summary>Señales de alerta de los tendones</summary>
         <p>${SENALES_DE_ALERTA.titulo}</p>
         <ul class="lista-simple">${SENALES_DE_ALERTA.senales.map((s) => `<li>${s}</li>`).join('')}</ul>
@@ -433,7 +444,7 @@ function htmlEjercicio(id, version, fecha) {
       ${tieneMedio(`ejercicio:${id}`) ? '' : creditoFoto(`ejercicio:${id}`)}
       ${botonesMedio(`ejercicio:${id}`, ejercicio.nombre)}
       <h3>${ejercicio.nombre}</h3>
-      <p class="rinde">${E.textoObjetivo(id, version)}${ejercicio.ritmo ? ` · ${ejercicio.ritmo}` : ''}</p>
+      <p class="rinde">${E.textoObjetivo(id, version, fecha)}${ejercicio.ritmo ? ` · ${ejercicio.ritmo}` : ''}</p>
       <h4>Cómo se hace</h4>
       <p>${ejercicio.tecnica}</p>
       ${ejercicio.facil ? `<h4>Más fácil</h4><p>${ejercicio.facil}</p>` : ''}
@@ -712,7 +723,7 @@ function valorInicial(paso) {
   if (estado.resultados[paso.n] != null) return estado.resultados[paso.n];
   if (paso.tipo === 'test') return E.testAnterior(paso.test, estado.fecha)?.valor ?? 0;
   const serie = E.serieAnterior(E.vezAnterior(paso.ejercicio, estado.fecha), paso);
-  return serie?.valor ?? E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio])[0];
+  return serie?.valor ?? E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio], estado.fecha)[0];
 }
 
 // Anotar el valor: contador (repeticiones) o cronómetro (segundos)
@@ -756,7 +767,8 @@ function cuerpoSerie(paso) {
   const id = paso.ejercicio;
   const ejercicio = EJERCICIOS[id];
   const version = estado.versiones[id];
-  const rango = E.objetivo(id, version);
+  const progreso = E.progresoDe(id, version, estado.fecha);
+  const rango = progreso.rango;
   const queLado = paso.lado || paso.parte;
   const grupo = `${paso.bloque.tipo === 'par' ? `${paso.bloque.nombre} · ` : ''}Serie ${paso.serie} de ${paso.series}`;
   const companero = paso.bloque.tipo === 'par'
@@ -795,6 +807,7 @@ function cuerpoSerie(paso) {
     ${miniatura(ejercicio.emoji, colorDePaso(paso), { insignia: queLado, etiqueta: version === 'dificil' ? '🔥 Más difícil' : '', clase: 'miniatura-paso', dibujo: id, clave: `ejercicio:${id}` })}
     <h2 class="paso-titulo" tabindex="-1">${ejercicio.nombre}</h2>
     <p class="paso-objetivo">${queLado ? `<strong>${queLado}</strong> · ` : ''}${textoRango(rango, ejercicio.medida)}</p>
+    ${progreso.motivo ? `<p class="paso-detalle ${progreso.sube ? 'sube' : ''}">${progreso.sube ? '📈 ' : ''}${progreso.motivo}</p>` : ''}
     ${ejercicio.ritmo ? `<p class="paso-detalle">⏱ ${ejercicio.ritmo}</p>` : ''}
     ${version === 'dificil' ? `<p class="paso-detalle">🔥 ${ejercicio.dificil.texto}</p>` : ''}
     ${companero ? `<p class="paso-detalle">En par con: ${companero}</p>` : ''}
@@ -894,7 +907,7 @@ function descripcionCorta(paso) {
   if (!paso) return '';
   if (paso.tipo === 'serie') {
     const ejercicio = EJERCICIOS[paso.ejercicio];
-    const rango = E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio]);
+    const rango = E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio], estado.fecha);
     return {
       emoji: ejercicio.emoji,
       nombre: ejercicio.nombre,
@@ -1087,7 +1100,7 @@ export const acciones = {
     const paso = pasoActual();
     let config = { minimo: null, limite: null };
     if (paso.tipo === 'serie') {
-      const [minimo, maximo] = E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio]);
+      const [minimo, maximo] = E.objetivo(paso.ejercicio, estado.versiones[paso.ejercicio], estado.fecha);
       config = { minimo: minimo < maximo ? minimo : null, limite: maximo };
     }
     estado.reloj = { modo: 'cronometro', inicio: Date.now() + 3000, pausa: null, detenido: null, ...config };

@@ -46,7 +46,7 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
 | `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
 | `js/ejercicios.js` | Todos los ejercicios, las 3 sesiones, los tests, el calentamiento y el cuello, tal cual el plan. También los ejercicios sin material y las etapas: la semana 1 es solo con el cuerpo, la mochila y la toalla se suman el 27/12, y la botella y el marco el 4/1. |
-| `js/entrenos.js` | La lógica de los entrenamientos: los pasos de cada día, lo de la vez anterior, la versión "Más difícil" y la pausa por dolor. |
+| `js/entrenos.js` | La lógica de los entrenamientos: los pasos de cada día, lo de la vez anterior, los objetivos que suben solos (arrancan en el 60 % y suben cada vez que llegás al máximo), la versión "Más difícil" desde la semana 3 y la pausa por dolor. |
 | `js/entrenar.js` | La pestaña Entrenar y el reproductor paso a paso (temporizador, cronómetro, "Me duele"). |
 | `js/reloj.js` | Los pitidos y la pantalla siempre encendida durante el entrenamiento. |
 | `js/util.js` | Fechas en castellano y la hoja que sube desde abajo. |
