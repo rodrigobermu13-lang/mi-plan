@@ -22,7 +22,10 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/otra-comida.js` | "Comí otra cosa" (guarda lo que comiste en vez de lo del plan) y "Preguntarle a Claude" (arma el mensaje para pegar en la app de Claude con la foto). |
 | `js/recetas.js` | Todas las recetas, tal cual el plan. |
 | `js/recetario.js` | La pestaña Recetas: tarjetas, "¿Qué tengo en casa?" y lista de compras. También dibuja cada receta. |
-| `js/progreso.js` | La pestaña Progreso: entrenamientos hechos, tests con gráfico, cintura, fotos y copia de seguridad. |
+| `js/progreso.js` | La pestaña Progreso: cuerpo (peso, cintura, cuello y % de grasa), entrenamientos hechos, tests con gráfico, fotos y copia de seguridad. |
+| `js/cuerpo.js` | Tus datos (solo en el celular), las medidas de cada semana, el % de grasa (método de la Marina de EE.UU.) y si vas al ritmo correcto. |
+| `js/porciones.js` | Tu porción de cada receta en gramos, con calorías y proteína aproximadas, y el total de cada día (meta: 2.050 calorías y 135 g de proteína). |
+| `js/cantidades.js` | Pasa lo que comés en la semana a cantidades de la lista de compras y calcula cuántos paquetes comprar (o combinaciones de paquetes). |
 | `js/fotos.js` | Guarda las fotos en el celular (IndexedDB) y las achica a 1280 px. |
 | `js/dibujos.js` | Dibujos simples hechos para la app: muñequito de palitos para cada ejercicio (2 posiciones que se turnan) y un plato para cada receta. No usan imágenes de nadie. |
 | `js/medios.js` | Tu propia foto o video para cada ejercicio y receta (reemplaza a la foto o al dibujo). |
@@ -42,7 +45,7 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `js/compras.js` | La lista de compras semanal tal cual el plan (los panchos, solo las semanas que hay). |
 | `js/checklist.js` | Qué se tilda cada día, cuándo un día está cumplido y la racha. |
 | `js/datos.js` | Guarda lo que marcás en el celular (localStorage). |
-| `js/ejercicios.js` | Todos los ejercicios, las 3 sesiones, los tests, el calentamiento y el cuello, tal cual el plan. |
+| `js/ejercicios.js` | Todos los ejercicios, las 3 sesiones, los tests, el calentamiento y el cuello, tal cual el plan. También los ejercicios sin material y las etapas: la semana 1 es solo con el cuerpo, la mochila y la toalla se suman el 27/12, y la botella y el marco el 4/1. |
 | `js/entrenos.js` | La lógica de los entrenamientos: los pasos de cada día, lo de la vez anterior, la versión "Más difícil" y la pausa por dolor. |
 | `js/entrenar.js` | La pestaña Entrenar y el reproductor paso a paso (temporizador, cronómetro, "Me duele"). |
 | `js/reloj.js` | Los pitidos y la pantalla siempre encendida durante el entrenamiento. |
@@ -74,7 +77,9 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 | `mi-plan:compras-ajustes:v1` | El presupuesto semanal (empieza en $ 3.000) y si el modo económico está prendido. |
 | `mi-plan:menu-ajustes:v1` | Las comidas que "Ajustar a mi presupuesto" cambió por otro plato del plan (`{ fecha: { almuerzo: "receta+receta" } }`). |
 | `mi-plan:despensa:v1` | Lo de despensa que marcaste como "Lo tengo" (no se suma al total). |
-| `mi-plan:cintura:v1` | Las medidas de cintura (centímetros por día). |
+| `mi-plan:cintura:v1` | Las medidas de cintura de antes de la versión 15 (se siguen leyendo y se muestran junto con las nuevas). |
+| `mi-plan:perfil:v1` | Tus datos para el % de grasa: sexo, edad y altura. Solo en el celular. |
+| `mi-plan:cuerpo:v1` | Peso, cintura, cuello (y cadera) de cada día que te medís. |
 
 Las fotos no van en localStorage (pesan mucho): van a IndexedDB, en la base `mi-plan` (almacén `fotos-progreso`; el almacén `medios` queda para tus fotos y videos de ejercicios y recetas).
 

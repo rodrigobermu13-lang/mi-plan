@@ -3,12 +3,15 @@
 //
 //   - Cuántos entrenamientos hiciste.
 //   - Los 4 tests (20/12, 3/1 y 14/2), con un gráfico por test.
-//   - La medida de cintura (cualquier día), con un gráfico de línea.
+//   - Cuerpo: tus datos, peso, cintura y cuello, el % de grasa y el ritmo (cuerpo.js).
 //   - Fotos de frente y de costado (quedan solo en el celular).
 //   - Copia de seguridad: guardar todo en un archivo y recuperarlo.
 // =====================================================================
 
-import { cajon, registroDelDia } from './datos.js';
+import {
+  CONSEJOS, borrarMedida, guardarMedida, guardarPerfil, leerMedidas, leerPerfil, perfilCompleto, porcentajeDeGrasa, ritmo,
+} from './cuerpo.js';
+import { registroDelDia } from './datos.js';
 import { TESTS } from './ejercicios.js';
 import * as E from './entrenos.js';
 import { ALMACENES, achicarFoto, blobATexto, borrarRegistro, guardarRegistro, leerTodos, textoABlob, vaciarAlmacen } from './fotos.js';
@@ -17,7 +20,6 @@ import { abrirHoja, cerrarHoja, fechaCorta, fechaLarga, mesCorto } from './util.
 import { resumenDeComidas } from './otra-comida.js';
 import { NOMBRES_DE_COMIDA } from './menu.js';
 
-const cintura = cajon('mi-plan:cintura:v1', {});
 
 const COLOR_SERIE = '#338ced'; // azul, probado contra el fondo de las tarjetas
 const COLOR_SUPERFICIE = '#1f1f1f';
@@ -253,7 +255,7 @@ function leerNumero(texto, conComa) {
 // Cintura
 // ---------------------------------------------------------------------
 
-function graficoCintura(puntos) {
+function graficoLinea(puntos, { nombre = 'Cintura en centímetros', unidad = 'cm' } = {}) {
   const ancho = 320;
   const alto = 180;
   const izquierda = 40;
@@ -279,13 +281,13 @@ function graficoCintura(puntos) {
   const primero = puntos[0];
   const ultimo = puntos[puntos.length - 1];
   const puntosSvg = puntos.map((p) => `
-    <g><title>${diaMes(p.fecha)}: ${numeroLindo(p.valor)} cm</title>
+    <g><title>${diaMes(p.fecha)}: ${numeroLindo(p.valor)} ${unidad}</title>
     <circle cx="${x(p.fecha)}" cy="${y(p.valor)}" r="5" fill="${COLOR_SERIE}" stroke="${COLOR_SUPERFICIE}" stroke-width="2"/></g>`);
   const etiqueta = (p, ancla) => `<text x="${x(p.fecha)}" y="${y(p.valor) - 12}" class="valor" text-anchor="${ancla}">${numeroLindo(p.valor)}</text>`;
 
   return `
     <svg class="grafico" viewBox="0 0 ${ancho} ${alto}" role="img"
-      aria-label="${escapar(`Cintura en centímetros: ${puntos.map((p) => `${diaMes(p.fecha)} ${numeroLindo(p.valor)}`).join(', ')}`)}">
+      aria-label="${escapar(`${nombre}: ${puntos.map((p) => `${diaMes(p.fecha)} ${numeroLindo(p.valor)}`).join(', ')}`)}">
       ${lineas.join('')}
       <path d="${camino}" fill="none" stroke="${COLOR_SERIE}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${puntosSvg.join('')}
@@ -296,43 +298,110 @@ function graficoCintura(puntos) {
     </svg>`;
 }
 
-function seccionCintura(hoy) {
-  const datos = cintura.leer();
-  const puntos = Object.keys(datos).sort().map((fecha) => ({ fecha, valor: datos[fecha] }));
-  const lista = [...puntos].reverse().map((p) => `
-    <li>
-      <span>${diaMes(p.fecha)} <span class="chico">${mesCorto(p.fecha)}</span></span>
-      <strong>${numeroLindo(p.valor)} cm</strong>
-      <button type="button" class="boton-icono" data-accion="progreso-borrar-cintura" data-fecha="${p.fecha}" aria-label="Borrar la medida del ${diaMes(p.fecha)}">🗑️</button>
-    </li>`);
-  let resumen = 'Todavía no anotaste ninguna medida.';
-  if (puntos.length === 1) resumen = `Punto de partida: ${numeroLindo(puntos[0].valor)} cm (${diaMes(puntos[0].fecha)}).`;
-  if (puntos.length >= 2) {
-    const d = Math.round((puntos[puntos.length - 1].valor - puntos[0].valor) * 10) / 10;
-    resumen = d === 0 ? `Igual que el ${diaMes(puntos[0].fecha)}.` : `${d > 0 ? '+' : ''}${numeroLindo(d)} cm desde el ${diaMes(puntos[0].fecha)}.`;
-  }
+// ---------------------------------------------------------------------
+// Cuerpo: tus datos, peso, cintura, cuello y % de grasa
+// ---------------------------------------------------------------------
+
+const redondo1 = (n) => numeroLindo(Math.round(n * 10) / 10);
+
+function formPerfil(p) {
   return `
-    <h2 class="titulo-seccion">Cintura</h2>
+    <form class="form-progreso form-perfil">
+      <p class="chico">Se guardan solo en tu celular. Sirven para calcular tu % de grasa.</p>
+      <div class="campo">
+        <label for="perfil-sexo">Sexo</label>
+        <select id="perfil-sexo" class="campo-fecha">
+          <option value="hombre" ${p.sexo !== 'mujer' ? 'selected' : ''}>Hombre</option>
+          <option value="mujer" ${p.sexo === 'mujer' ? 'selected' : ''}>Mujer</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="perfil-edad">Edad</label>
+        <div class="campo-numero"><input id="perfil-edad" type="text" inputmode="numeric" autocomplete="off" value="${p.edad || ''}" placeholder="ej. 22"><span>años</span></div>
+      </div>
+      <div class="campo">
+        <label for="perfil-altura">Altura</label>
+        <div class="campo-numero"><input id="perfil-altura" type="text" inputmode="decimal" autocomplete="off" value="${p.altura || ''}" placeholder="ej. 168"><span>cm</span></div>
+      </div>
+      <p class="error" id="error-perfil" role="alert"></p>
+      <button type="button" class="boton boton-primario" data-accion="progreso-guardar-perfil">Guardar mis datos</button>
+    </form>`;
+}
+
+function campoMedida(id, texto, ayuda, ejemplo, unidad) {
+  return `
+    <div class="campo">
+      <label for="${id}">${texto}</label>
+      ${ayuda ? `<span class="chico">${ayuda}</span>` : ''}
+      <div class="campo-numero"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. ${ejemplo}"><span>${unidad}</span></div>
+    </div>`;
+}
+
+let editandoPerfil = false;
+
+function seccionCuerpo(hoy) {
+  const p = leerPerfil();
+  if (!perfilCompleto(p) || editandoPerfil) {
+    return `
+      <h2 class="titulo-seccion">Cuerpo</h2>
+      <div class="tarjeta">${formPerfil(p)}</div>`;
+  }
+  const todas = leerMedidas();
+  const conGrasa = todas.map((m) => ({ ...m, grasa: porcentajeDeGrasa(m, p) }));
+  const pesos = conGrasa.filter((m) => m.peso).map((m) => ({ fecha: m.fecha, valor: m.peso }));
+  const grasas = conGrasa.filter((m) => m.grasa != null).map((m) => ({ fecha: m.fecha, valor: m.grasa }));
+  const ultimaGrasa = grasas[grasas.length - 1];
+  const ultimoPeso = pesos[pesos.length - 1];
+  const r = ritmo(hoy);
+
+  const numeros = [];
+  if (ultimoPeso) numeros.push(`<span><small>Peso</small><strong>${redondo1(ultimoPeso.valor)} kg</strong></span>`);
+  if (ultimaGrasa) numeros.push(`<span><small>Grasa</small><strong>${redondo1(ultimaGrasa.valor)} %</strong></span>`);
+  if (pesos.length >= 2) {
+    const d = pesos[pesos.length - 1].valor - pesos[0].valor;
+    numeros.push(`<span><small>Desde el ${diaMes(pesos[0].fecha)}</small><strong>${d > 0 ? '+' : ''}${redondo1(d)} kg</strong></span>`);
+  }
+
+  let consejo = '<p class="chico">Medite una vez por semana, siempre igual: a la mañana, en ayunas, después de ir al baño.</p>';
+  if (r?.pocosDias) consejo = '<p class="chico">Con una semana más de datos te digo si vas al ritmo correcto.</p>';
+  else if (r) {
+    consejo = `
+      <p class="consejo-ritmo ritmo-${r.estado}">${r.porSemana >= 0 ? `Bajás ${redondo1(r.porSemana)} kg por semana.` : `Subiste ${redondo1(-r.porSemana)} kg por semana.`} ${CONSEJOS[r.estado]}</p>
+      ${r.estado !== 'rapido' && r.porSemana > 0 ? `<p class="chico">A este ritmo, el 14 de febrero estarías en unos ${redondo1(r.pesoAlFinal)} kg.</p>` : ''}`;
+  }
+
+  const lista = [...conGrasa].reverse().map((m) => `
+    <li>
+      <span>${diaMes(m.fecha)} <span class="chico">${mesCorto(m.fecha)}</span></span>
+      <strong>${[m.peso ? `${redondo1(m.peso)} kg` : '', m.cintura ? `cintura ${redondo1(m.cintura)}` : '', m.cuello ? `cuello ${redondo1(m.cuello)}` : '', m.grasa != null ? `${redondo1(m.grasa)} %` : ''].filter(Boolean).join(' · ')}</strong>
+      <button type="button" class="boton-icono" data-accion="progreso-borrar-medida" data-fecha="${m.fecha}" aria-label="Borrar lo del ${diaMes(m.fecha)}">🗑️</button>
+    </li>`);
+
+  return `
+    <h2 class="titulo-seccion">Cuerpo</h2>
     <div class="tarjeta">
-      <p class="chico">Medila a la altura del ombligo, a la mañana antes de desayunar, con la cinta sin apretar. Es solo un dato más para ver cómo cambia tu cuerpo: no tiene que bajar ni subir.</p>
-      ${puntos.length >= 2 ? graficoCintura(puntos) : ''}
-      <p>${resumen}</p>
-      <form class="form-progreso form-cintura">
-        <div class="campo">
-          <label for="cintura-cm">Medida</label>
-          <div class="campo-numero">
-            <input id="cintura-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 70,5">
-            <span>cm</span>
+      ${numeros.length ? `<div class="numeros-cuerpo">${numeros.join('')}</div>` : '<p>Anotá tu primera medida: es tu punto de partida.</p>'}
+      ${consejo}
+      ${grasas.length >= 2 ? graficoLinea(grasas, { nombre: 'Grasa en %', unidad: '%' }) : ''}
+      ${pesos.length >= 2 ? graficoLinea(pesos, { nombre: 'Peso en kg', unidad: 'kg' }) : ''}
+      <details class="desplegable" ${todas.length ? '' : 'open'}>
+        <summary>Anotar una medida</summary>
+        <form class="form-progreso form-cuerpo">
+          ${campoMedida('cuerpo-peso', 'Peso', '', '84', 'kg')}
+          ${campoMedida('cuerpo-cintura', 'Cintura', 'A la altura del ombligo, sin meter la panza ni apretar la cinta.', '92', 'cm')}
+          ${campoMedida('cuerpo-cuello', 'Cuello', 'Justo debajo de la nuez, con la cinta un poco inclinada hacia adelante.', '38', 'cm')}
+          ${p.sexo === 'mujer' ? campoMedida('cuerpo-cadera', 'Cadera', 'En la parte más ancha de la cola.', '100', 'cm') : ''}
+          <div class="campo">
+            <label for="cuerpo-fecha">Día</label>
+            <input id="cuerpo-fecha" type="date" value="${hoy}" max="${hoy}" class="campo-fecha">
           </div>
-        </div>
-        <div class="campo">
-          <label for="cintura-fecha">Día</label>
-          <input id="cintura-fecha" type="date" value="${hoy}" max="${hoy}" class="campo-fecha">
-        </div>
-        <p class="error" id="error-cintura" role="alert"></p>
-        <button type="button" class="boton boton-primario" data-accion="progreso-guardar-cintura">Guardar medida</button>
-      </form>
+          <p class="error" id="error-cuerpo" role="alert"></p>
+          <button type="button" class="boton boton-primario" data-accion="progreso-guardar-medida">Guardar</button>
+          <p class="nota-chica">El % de grasa se calcula con la cintura y el cuello (método de la Marina de EE.UU.): es una estimación de ±3 puntos, pero sirve para ver si bajás. Necesitás una cinta métrica de costura.</p>
+        </form>
+      </details>
       ${lista.length ? `<ul class="lista-medidas">${lista.join('')}</ul>` : ''}
+      <button type="button" class="boton boton-chico" data-accion="progreso-editar-perfil">Mis datos: ${p.sexo}, ${p.edad} años, ${p.altura} cm ✎</button>
     </div>`;
 }
 
@@ -534,11 +603,11 @@ export function pantallaProgreso(hoy) {
       <h1 class="fecha-grande">Progreso</h1>
       <p class="subtitulo">Cómo vas mejorando. Todo queda en tu celular.</p>
     </section>
+    ${seccionCuerpo(hoy)}
     <h2 class="titulo-seccion">Entrenamientos</h2>
     ${tarjetaEntrenos(hoy)}
     ${seccionComidas(hoy)}
     ${seccionTests(hoy)}
-    ${seccionCintura(hoy)}
     ${seccionFotos(hoy)}
     ${seccionCopia()}`;
 }
@@ -597,33 +666,60 @@ export const acciones = {
     return 'redibujar';
   },
 
-  'progreso-guardar-cintura'(_datos, hoy) {
-    const entrada = document.getElementById('cintura-cm');
-    const fecha = document.getElementById('cintura-fecha').value || hoy;
-    const error = document.getElementById('error-cintura');
-    const valor = leerNumero(entrada.value, true);
-    if (valor == null || Number.isNaN(valor) || valor < 40 || valor > 200) {
-      error.textContent = 'Escribí la medida en centímetros, por ejemplo 70 o 70,5.';
-      entrada.focus();
+  'progreso-guardar-perfil'() {
+    const error = document.getElementById('error-perfil');
+    const sexo = document.getElementById('perfil-sexo').value === 'mujer' ? 'mujer' : 'hombre';
+    const edad = leerNumero(document.getElementById('perfil-edad').value, false);
+    const altura = leerNumero(document.getElementById('perfil-altura').value, true);
+    if (edad == null || Number.isNaN(edad) || edad < 12 || edad > 100) {
+      error.textContent = 'Escribí tu edad en años, por ejemplo 22.';
+      return null;
+    }
+    if (altura == null || Number.isNaN(altura) || altura < 120 || altura > 230) {
+      error.textContent = 'Escribí tu altura en centímetros, por ejemplo 168.';
+      return null;
+    }
+    guardarPerfil({ sexo, edad, altura });
+    editandoPerfil = false;
+    return 'redibujar';
+  },
+
+  'progreso-editar-perfil'() {
+    editandoPerfil = true;
+    return 'redibujar';
+  },
+
+  'progreso-guardar-medida'(_datos, hoy) {
+    const error = document.getElementById('error-cuerpo');
+    const fecha = document.getElementById('cuerpo-fecha').value || hoy;
+    const limites = { peso: [30, 250, 'el peso en kilos, por ejemplo 84 o 83,5'], cintura: [40, 200, 'la cintura en centímetros'], cuello: [20, 70, 'el cuello en centímetros'], cadera: [50, 200, 'la cadera en centímetros'] };
+    const datos = {};
+    for (const [campo, [min, max, texto]] of Object.entries(limites)) {
+      const entrada = document.getElementById(`cuerpo-${campo}`);
+      if (!entrada || !entrada.value.trim()) continue;
+      const valor = leerNumero(entrada.value, true);
+      if (valor == null || Number.isNaN(valor) || valor < min || valor > max) {
+        error.textContent = `Revisá ${texto}.`;
+        entrada.focus();
+        return null;
+      }
+      datos[campo] = valor;
+    }
+    if (!Object.keys(datos).length) {
+      error.textContent = 'Anotá al menos el peso, o la cintura y el cuello.';
       return null;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > hoy) {
       error.textContent = 'Elegí un día de hoy para atrás.';
       return null;
     }
-    const datos = cintura.leer();
-    datos[fecha] = valor;
-    cintura.guardar(datos);
-    enfocarDespues('#cintura-cm');
+    guardarMedida(fecha, datos);
     return 'redibujar';
   },
 
-  'progreso-borrar-cintura'({ fecha }) {
-    if (!confirm(`¿Borrar la medida del ${diaMes(fecha)}?`)) return null;
-    const datos = cintura.leer();
-    delete datos[fecha];
-    cintura.guardar(datos);
-    enfocarDespues('#cintura-cm');
+  'progreso-borrar-medida'({ fecha }) {
+    if (!confirm(`¿Borrar lo que anotaste el ${diaMes(fecha)}?`)) return null;
+    borrarMedida(fecha);
     return 'redibujar';
   },
 

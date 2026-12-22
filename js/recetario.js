@@ -16,6 +16,7 @@ import {
 } from './compras.js';
 import { abrirHoja, cerrarHoja, fechaCorta, mesCorto } from './util.js';
 import { dibujoComida } from './dibujos.js';
+import { PORCIONES, nutrientesDeReceta, textoNutrientes } from './porciones.js';
 import { aplicarAjuste, cambiosDeLaSemana, deshacerCambio, deshacerSemana, proponerAjuste } from './ajuste.js';
 import { botonesMedio, htmlMedio, tieneMedio } from './medios.js';
 import { creditoFoto, htmlFotoReal } from './fotos-reales.js';
@@ -91,6 +92,18 @@ export function imagenDeReceta(id) {
   return htmlMedio(`receta:${id}`) || htmlFotoReal(`receta:${id}`) || dibujoComida(id, RECETAS[id].emoji);
 }
 
+// Lo que te toca comer a vos de esa receta, para bajar grasa
+function htmlPorcion(id) {
+  const porcion = PORCIONES[id];
+  if (!porcion) return '';
+  return `
+    <div class="tarjeta-porcion">
+      <p class="porcion-titulo">🎯 Tu porción</p>
+      <ul>${porcion.texto.map((t) => `<li>${t}</li>`).join('')}</ul>
+      <p class="porcion-numeros">${textoNutrientes(nutrientesDeReceta(id))}</p>
+    </div>`;
+}
+
 export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
   const receta = RECETAS[id];
   if (receta.tipo === 'guia') return htmlGuiaDelPlato();
@@ -104,6 +117,7 @@ export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
       ${botonesMedio(`receta:${id}`, receta.nombre)}
       <h3>${receta.nombre}</h3>
       ${receta.rinde ? `<p class="rinde">${receta.rinde}</p>` : ''}
+      ${htmlPorcion(id)}
       ${htmlEnCasa(id)}
       ${htmlIngredientes(receta.ingredientes)}
       ${receta.pasos.length ? `<h4>Pasos</h4><ol class="pasos">${receta.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>` : ''}
@@ -280,12 +294,12 @@ function lineaDePrecio(p, economico) {
 }
 
 function botonPrecios(item) {
-  return `<button type="button" class="boton-precios" data-accion="compras-precios" data-item="${item.id}" data-texto="${item.texto}" aria-label="Precios y alternativas: ${item.texto}">›</button>`;
+  return `<button type="button" class="boton-precios" data-accion="compras-precios" data-item="${item.id}" data-necesidad="${item.necesidad || ''}" data-texto="${item.texto}" aria-label="Precios y alternativas: ${item.texto}">›</button>`;
 }
 
 function filaCompra(numero, item, tachados, economico, para = '') {
   const hecho = Boolean(tachados[item.id]);
-  const precios = preciosDe(item.id);
+  const precios = preciosDe(item.id, item.necesidad);
   return `
     <li class="item item-compra ${hecho ? 'hecho' : ''}">
       <button type="button" class="item-fila" data-accion="compras-tachar" data-semana="${numero}" data-item="${item.id}" aria-pressed="${hecho}">
@@ -302,7 +316,7 @@ function filaCompra(numero, item, tachados, economico, para = '') {
 
 function filaDespensa(item, economico) {
   const tengo = loTengo(item.id);
-  const precios = preciosDe(item.id);
+  const precios = preciosDe(item.id, item.necesidad);
   return `
     <li class="item item-compra ${tengo ? 'hecho' : ''}">
       <button type="button" class="item-fila" data-accion="despensa-tengo" data-item="${item.id}" aria-pressed="${tengo}">
@@ -331,8 +345,8 @@ function htmlOpcion(o, marca) {
     </li>`;
 }
 
-function hojaPrecios(itemId) {
-  const p = preciosDe(itemId);
+function hojaPrecios(itemId, necesidad) {
+  const p = preciosDe(itemId, necesidad);
   const { economico } = leerAjustes();
   const contada = opcionElegida(p, economico);
   const marca = (o) => (o === contada ? 'La que se cuenta' : '');
@@ -501,9 +515,9 @@ function seccionCompras(hoy) {
   const { categorias, extras, panchos, noHaceFalta } = listaDeLaSemana(numero);
   const tachados = tachadosDeLaSemana(numero);
   const { economico } = leerAjustes();
-  const montoDe = (id) => {
-    const p = preciosDe(id);
-    if (!p?.mejor || p.opcional || (p.despensa && loTengo(id))) return 0;
+  const montoDe = (item) => {
+    const p = preciosDe(item.id, item.necesidad);
+    if (!p?.mejor || p.opcional || (p.despensa && loTengo(item.id))) return 0;
     return costo(opcionElegida(p, economico));
   };
   const esDespensa = (id) => Boolean(preciosDe(id)?.despensa);
@@ -528,7 +542,7 @@ function seccionCompras(hoy) {
     return bloqueCategoria({
       id: c.id, emoji: c.emoji, nombre: c.nombre,
       filas: items.map((i) => filaCompra(numero, i, tachados, economico)).join(''),
-      subtotal: items.reduce((suma, i) => suma + montoDe(i.id), 0),
+      subtotal: items.reduce((suma, i) => suma + montoDe(i), 0),
       hechos: items.filter((i) => tachados[i.id]).length, total: items.length,
     });
   });
@@ -538,7 +552,7 @@ function seccionCompras(hoy) {
       id: 'extras', emoji: '📝', nombre: 'Según las recetas',
       nota: '<p class="nota-chica con-margen">No están en la lista del plan, pero los piden recetas de esta semana.</p>',
       filas: extrasAComprar.map((e) => filaCompra(numero, e, tachados, economico, e.para)).join(''),
-      subtotal: extrasAComprar.reduce((suma, i) => suma + montoDe(i.id), 0),
+      subtotal: extrasAComprar.reduce((suma, i) => suma + montoDe(i), 0),
       hechos: extrasAComprar.filter((i) => tachados[i.id]).length, total: extrasAComprar.length,
     }));
   }
@@ -547,14 +561,14 @@ function seccionCompras(hoy) {
       id: 'despensa', emoji: '🏺', nombre: 'Despensa',
       nota: '<p class="nota-chica con-margen">Dura varias semanas. Marcá lo que ya tenés: no se suma hasta que lo desmarques.</p>',
       filas: deDespensa.map((i) => filaDespensa(i, economico)).join(''),
-      subtotal: deDespensa.reduce((suma, i) => suma + montoDe(i.id), 0),
+      subtotal: deDespensa.reduce((suma, i) => suma + montoDe(i), 0),
       hechos: deDespensa.filter((i) => loTengo(i.id)).length, total: deDespensa.length,
     }));
   }
 
   return `
     <div class="fila-deslizable fila-semanas" role="group" aria-label="Semana">${chips.join('')}</div>
-    ${tarjetaTotal(todos.map((i) => i.id), tachados, numero)}
+    ${tarjetaTotal(todos, tachados, numero)}
     ${tarjetaCambiosDeMenu(numero)}
     <div class="checklist lista-compras-caja ${hechos === paraComprar.length ? 'completo' : ''}">
       <div class="checklist-cabecera">
@@ -668,8 +682,8 @@ export const acciones = {
     cerrarHoja();
     return 'redibujar';
   },
-  'compras-precios'({ item, texto }) {
-    abrirHoja(texto, () => hojaPrecios(item));
+  'compras-precios'({ item, texto, necesidad }) {
+    abrirHoja(texto, () => hojaPrecios(item, Number(necesidad) || 0));
   },
   'ajustar-presupuesto'({ semana }) {
     const numero = Number(semana);

@@ -9,7 +9,8 @@
 // =====================================================================
 
 import {
-  CALENTAMIENTO, CIRCUITO, CUELLO, EJERCICIOS, MATERIAL, REGLAS, SENALES_DE_ALERTA, SESIONES_DE_EJERCICIOS, TESTS,
+  CALENTAMIENTO, CIRCUITO, CUELLO, EJERCICIOS, MATERIAL, REGLAS, SENALES_DE_ALERTA, TESTS,
+  ETAPAS_DE_MATERIAL, bloquesDelDia, etapaDeMaterial, extrasDelDia, proximaEtapa, sesionDeEjercicio,
 } from './ejercicios.js';
 import * as E from './entrenos.js';
 import {
@@ -113,7 +114,7 @@ function filaEjercicio(id, fecha, version, tachado = false) {
 }
 
 function htmlBloques(letra, fecha, { fase = 'normal', versiones = {}, sinAntebrazos = false } = {}) {
-  return SESIONES_DE_EJERCICIOS[letra].bloques.map((bloque) => {
+  return bloquesDelDia(letra, fecha).map((bloque) => {
     if (bloque.tipo === 'circuito') {
       const rondas = fase === 'liviana' ? 2 : CIRCUITO.rondas;
       return `
@@ -138,8 +139,8 @@ function htmlBloques(letra, fecha, { fase = 'normal', versiones = {}, sinAntebra
   }).join('');
 }
 
-function htmlExtras(letra) {
-  const extras = SESIONES_DE_EJERCICIOS[letra].extras;
+function htmlExtras(letra, fecha) {
+  const extras = extrasDelDia(letra, fecha);
   if (!extras.length) return '';
   return `
     <h2 class="titulo-seccion">Extras (opcionales)</h2>
@@ -329,6 +330,18 @@ function filaDeSesiones() {
   return `<div class="fila-deslizable">${tarjetas.join('')}</div>`;
 }
 
+const minuscula = (texto) => texto.charAt(0).toLowerCase() + texto.slice(1);
+
+// Qué material toca esta semana y cuándo se suma lo próximo
+function lineaDeMaterial(fecha) {
+  const etapa = etapaDeMaterial(fecha);
+  const proxima = proximaEtapa(fecha);
+  return `
+    <p class="linea-material">🧰 <strong>${etapa.nombre}:</strong> ${minuscula(etapa.detalle)}${proxima
+      ? ` Desde el ${fechaCorta(proxima.desde).toLowerCase()}: ${minuscula(proxima.detalle)}`
+      : ''}</p>`;
+}
+
 function htmlReglas() {
   return `
     <h2 class="titulo-seccion">Reglas</h2>
@@ -337,7 +350,9 @@ function htmlReglas() {
       <ol class="reglas">${REGLAS.map((r) => `<li>${r}</li>`).join('')}</ol>
       <details class="desplegable">
         <summary>Material</summary>
-        <ul class="lista-simple">${MATERIAL.map((m) => `<li>${m}</li>`).join('')}</ul>
+        <p>Se va sumando de a poco. Mientras no te toca algo, el ejercicio se cambia por uno sin material.</p>
+        <ul class="lista-simple">${ETAPAS_DE_MATERIAL.map((e) => `<li><strong>Desde el ${fechaCorta(e.desde).toLowerCase()}:</strong> ${e.detalle}</li>`).join('')}</ul>
+        <p class="nota-chica">Al final: ${MATERIAL.join('; ').toLowerCase()}.</p>
       </details>
       <details class="desplegable">
         <summary>Señales de alerta de los tendones</summary>
@@ -366,7 +381,7 @@ function contenidoDelDia(dia, fecha) {
     html += `
       <h2 class="titulo-seccion">${numero} · ${SESIONES[dia.sesion].nombre}</h2>
       <div class="bloques">${htmlBloques(dia.sesion, fecha, { fase: dia.fase, versiones, sinAntebrazos })}</div>
-      ${htmlExtras(dia.sesion)}`;
+      ${htmlExtras(dia.sesion, fecha)}`;
   }
   return html;
 }
@@ -386,6 +401,7 @@ export function pantallaEntrenar(fecha) {
     html += `
       <h2 class="titulo-seccion">Hoy</h2>
       ${tarjetaDelDia(dia, null, true)}
+      ${dia.entrena ? lineaDeMaterial(fecha) : ''}
       ${dia.entrena && dia.fase !== 'normal' ? `<p class="nota-chica con-margen">${FASES[dia.fase].nombre}: ${FASES[dia.fase].detalle}</p>` : ''}
       ${dia.entrena ? botonPrincipal(dia, fecha) + contenidoDelDia(dia, fecha) : tarjetaDescanso(dia, fecha)}`;
   } else {
@@ -410,8 +426,7 @@ export function pantallaEntrenar(fecha) {
 function htmlEjercicio(id, version, fecha) {
   const ejercicio = EJERCICIOS[id];
   const historial = E.registrosAnteriores(id, sumarDias(fecha, 1)).slice(0, 4);
-  const color = SESIONES[Object.keys(SESIONES_DE_EJERCICIOS).find((l) =>
-    SESIONES_DE_EJERCICIOS[l].bloques.some((b) => b.ejercicios?.includes(id)))]?.color || '#555';
+  const color = SESIONES[sesionDeEjercicio(id)]?.color || '#555';
   return `
     <article class="receta">
       ${miniatura(ejercicio.emoji, color, { insignia: version === 'dificil' ? 'MÁS DIFÍCIL' : '', clase: 'miniatura-receta', dibujo: id, clave: `ejercicio:${id}` })}
@@ -440,7 +455,7 @@ function abrirSesion(letra, fecha) {
   abrirHoja(`${SESIONES[letra].nombre} · ${SESIONES[letra].tema}`, () => `
     <p class="nota-chica">Siempre después del calentamiento de 4 minutos.</p>
     <div class="bloques">${htmlBloques(letra, fecha)}</div>
-    ${htmlExtras(letra)}`);
+    ${htmlExtras(letra, fecha)}`);
 }
 
 function nombreDelPaso(paso) {

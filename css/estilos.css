@@ -2043,3 +2043,25 @@ body.con-jugador { overflow: hidden; }
 .cambio-despues { font-weight: 700; }
 .tarjeta-cambios-menu { margin: 0 16px 16px; }
 .contenido-ajuste { padding: 0 16px 16px; }
+.linea-material { margin: 10px 16px 0; padding: 10px 14px; border-radius: 12px; background: var(--superficie); font-size: 16px; }
+
+/* ---------- Porciones para bajar grasa ---------- */
+
+.tarjeta-porcion { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #1d2a22; border: 1px solid #2bd17e55; }
+.porcion-titulo { margin: 0 0 6px; font-weight: 700; color: var(--ok); }
+.tarjeta-porcion ul { margin: 0; padding-left: 20px; }
+.tarjeta-porcion li { margin: 2px 0; }
+.porcion-numeros { margin: 8px 0 0; font-size: 15px; color: var(--texto-2); }
+.linea-meta { display: flex; flex-direction: column; margin: 12px 16px 4px; padding: 10px 14px; border-radius: 12px; background: var(--superficie); font-weight: 700; }
+.linea-meta span { font-weight: 400; font-size: 14px; color: var(--texto-2); }
+
+/* ---------- Cuerpo: peso, cintura, cuello y % de grasa ---------- */
+
+.numeros-cuerpo { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 8px; }
+.numeros-cuerpo span { display: flex; flex-direction: column; }
+.numeros-cuerpo small { font-size: 14px; color: var(--texto-2); }
+.numeros-cuerpo strong { font-size: 26px; }
+.consejo-ritmo { padding: 10px 12px; border-radius: 12px; font-weight: 600; }
+.ritmo-bien { background: #1d2a22; color: var(--ok); }
+.ritmo-lento, .ritmo-rapido { background: #3a3000; color: var(--alerta); }
+.form-cuerpo .campo .chico { display: block; margin-bottom: 4px; }

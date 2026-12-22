@@ -15,6 +15,7 @@ export const REGLAS = [
   'Dolor punzante en muñeca, codo u hombro: ese ejercicio se corta ese día.',
 ];
 
+// Material de la etapa final (se va sumando: ver ETAPAS_DE_MATERIAL)
 export const MATERIAL = [
   'Mochila cargada con botellas o paquetes de 1 kg (siempre la misma carga)',
   '1 botella de 1,5 o 2 litros llena',
@@ -324,6 +325,155 @@ export const EJERCICIOS = {
   },
 };
 
+// ----- Sin material: los que se hacen mientras no te toca la mochila,
+// la botella o el marco (solo tu cuerpo, el piso y una pared) -----
+Object.assign(EJERCICIOS, {
+  'flexion-muneca-piso': {
+    nombre: 'Flexiones de muñeca en cuatro apoyos',
+    emoji: '🤲',
+    medida: 'reps',
+    rango: [12, 15],
+    ritmo: 'Bajando en 4 segundos.',
+    antebrazos: true,
+    reemplaza: 'curl-muneca',
+    tecnica:
+      'En cuatro apoyos, con las manos debajo de los hombros y los dedos hacia adelante. Despegar las palmas del piso quedando apoyado en los dedos, y bajar lento. Cuanto más peso sobre las manos, más difícil.',
+    facil: 'Con la cola más atrás, para cargar menos las manos.',
+    dificil: { texto: 'Con los hombros más adelante de las manos.' },
+  },
+  'extension-manual': {
+    nombre: 'Muñeca hacia arriba contra tu otra mano',
+    emoji: '✋',
+    medida: 'reps',
+    rango: [12, 15],
+    porLado: 'mano',
+    ritmo: 'Bajando en 4 segundos.',
+    antebrazos: true,
+    reemplaza: 'curl-inverso',
+    tecnica:
+      'Sentado, con el antebrazo apoyado en la pierna, la palma hacia abajo y la mano afuera de la rodilla. La otra mano empuja el dorso hacia abajo mientras la muñeca sube, y al bajar la muñeca frena despacio. Empujar firme pero sin dolor.',
+    facil: 'Empujar más suave.',
+    dificil: { texto: 'Bajar en 5 segundos.' },
+  },
+  'remo-codos': {
+    nombre: 'Remo en el piso con los codos',
+    emoji: '🛏️',
+    medida: 'reps',
+    rango: [10, 15],
+    reemplaza: 'remo-marco',
+    tecnica:
+      'Boca arriba, con las rodillas dobladas y los codos doblados al costado del cuerpo. Empujar los codos contra el piso para despegar la parte de arriba de la espalda, juntando los omóplatos. 2 segundos arriba y bajar lento. La cabeza acompaña, sin forzar el cuello.',
+    facil: 'Despegar menos la espalda.',
+    dificil: { texto: '3 segundos arriba y bajar en 3 segundos.' },
+  },
+  'superman-remo': {
+    nombre: 'Superman con remo',
+    emoji: '🦸',
+    medida: 'reps',
+    rango: [8, 12],
+    reemplaza: 'remo-mochila',
+    tecnica:
+      'Boca abajo, con los brazos estirados hacia adelante. Levantar un poco el pecho y los brazos, y llevar los codos hacia atrás pegados al cuerpo, como remando, apretando los omóplatos. 2 segundos y volver a estirar. Mirar al piso.',
+    facil: 'Sin levantar el pecho, solo los brazos.',
+    dificil: { texto: 'Pausa de 3 segundos con los codos atrás.' },
+  },
+  garras: {
+    nombre: 'Garras (abrir y cerrar las manos)',
+    emoji: '🖐️',
+    medida: 's',
+    rango: [40, 60],
+    antebrazos: true,
+    reemplaza: 'mochila-toalla',
+    tecnica: 'Brazos estirados al frente. Abrir las manos bien grandes y cerrarlas en un puño con toda la fuerza, lo más rápido que puedas, sin parar.',
+    facil: 'Más lento.',
+    dificil: { texto: '60 segundos con los brazos arriba.', rango: [60, 60] },
+  },
+  'plancha-lateral': {
+    nombre: 'Plancha lateral',
+    emoji: '📐',
+    medida: 's',
+    rango: [20, 40],
+    porLado: 'lado',
+    reemplaza: 'mochila-una-mano',
+    tecnica:
+      'De costado, apoyado en el antebrazo (codo debajo del hombro) y en el costado del pie. Subir la cadera hasta que el cuerpo quede recto de la cabeza a los pies. Sin dejar caer la cadera.',
+    facil: 'Con las rodillas dobladas y apoyadas.',
+    dificil: { texto: 'Levantar la pierna de arriba.' },
+  },
+  'dedos-pared': {
+    nombre: 'Apoyo en la pared con la punta de los dedos',
+    emoji: '🧱',
+    medida: 's',
+    rango: [20, 30],
+    antebrazos: true,
+    reemplaza: 'pinza-botella',
+    tecnica:
+      'Parado a un paso largo de la pared, apoyar solo las yemas de los 5 dedos a la altura del pecho y sostener el cuerpo inclinado, con los brazos rectos y el cuerpo derecho. Si duele un dedo, apoyar más la palma.',
+    facil: 'Pies más cerca de la pared.',
+    dificil: { texto: 'Pies más lejos de la pared.' },
+  },
+});
+
+// ---------------------------------------------------------------------
+// El material se va sumando de a poco. Mientras no te toca una cosa,
+// el ejercicio que la usa se cambia por uno sin material.
+// ---------------------------------------------------------------------
+
+export const ETAPAS_DE_MATERIAL = [
+  { desde: '2026-12-20', material: [], nombre: 'Solo tu cuerpo', detalle: 'El piso y una pared. Nada más.' },
+  { desde: '2026-12-27', material: ['mochila', 'toalla'], nombre: 'Se suma la mochila', detalle: 'Mochila cargada y una toalla.' },
+  { desde: '2027-01-04', material: ['mochila', 'toalla', 'botella', 'marco'], nombre: 'Todo el material', detalle: 'Mochila, toalla, una botella llena y el marco de una puerta.' },
+];
+
+const NECESITA_MATERIAL = {
+  'curl-muneca': ['mochila'],
+  'curl-inverso': ['botella'],
+  'remo-marco': ['marco'],
+  'remo-mochila': ['mochila'],
+  'mochila-toalla': ['mochila', 'toalla'],
+  'mochila-una-mano': ['mochila'],
+  'pinza-botella': ['botella'],
+};
+
+const REEMPLAZO = Object.fromEntries(
+  Object.entries(EJERCICIOS).filter(([, e]) => e.reemplaza).map(([id, e]) => [e.reemplaza, id]),
+);
+
+export function etapaDeMaterial(fecha) {
+  return [...ETAPAS_DE_MATERIAL].reverse().find((e) => fecha >= e.desde) || ETAPAS_DE_MATERIAL[0];
+}
+
+export function proximaEtapa(fecha) {
+  return ETAPAS_DE_MATERIAL.find((e) => e.desde > fecha) || null;
+}
+
+const tieneMaterial = (lista, fecha) => lista.every((m) => etapaDeMaterial(fecha).material.includes(m));
+
+// El ejercicio que toca ese día (el del plan, o su reemplazo sin material)
+export function ejercicioDelDia(id, fecha) {
+  const necesita = NECESITA_MATERIAL[id];
+  if (!necesita || tieneMaterial(necesita, fecha)) return id;
+  return REEMPLAZO[id] || id;
+}
+
+// Los bloques de una sesión para ese día
+export function bloquesDelDia(letra, fecha) {
+  return SESIONES_DE_EJERCICIOS[letra].bloques.map((b) => (
+    b.ejercicios ? { ...b, ejercicios: b.ejercicios.map((id) => ejercicioDelDia(id, fecha)) } : b
+  ));
+}
+
+export function extrasDelDia(letra, fecha) {
+  return SESIONES_DE_EJERCICIOS[letra].extras.filter((x) => !x.material || tieneMaterial(x.material, fecha));
+}
+
+// La sesión a la que pertenece un ejercicio (o el que reemplaza)
+export function sesionDeEjercicio(id) {
+  const original = EJERCICIOS[id]?.reemplaza || id;
+  return Object.keys(SESIONES_DE_EJERCICIOS).find((l) =>
+    SESIONES_DE_EJERCICIOS[l].bloques.some((b) => b.ejercicios?.includes(original))) || null;
+}
+
 export const CIRCUITO = {
   nombre: 'Circuito final',
   emoji: '🔥',
@@ -358,12 +508,14 @@ export const SESIONES_DE_EJERCICIOS = {
       {
         nombre: 'Rotaciones con botella',
         cantidad: '3 x 10 por lado',
+        material: ['botella'],
         tecnica: 'Con el antebrazo apoyado, agarrar la botella de una punta, como un martillo, y girar la muñeca despacio hacia un lado y hacia el otro.',
         dificil: 'Agarrarla más lejos de la mano.',
       },
       {
         nombre: 'Escurrir la toalla',
         cantidad: '3 x 20 s por lado',
+        material: ['toalla'],
         tecnica: 'Retorcerla con toda la fuerza, como si la escurrieras, primero para un lado y después para el otro.',
       },
       {
@@ -375,6 +527,7 @@ export const SESIONES_DE_EJERCICIOS = {
       {
         nombre: 'Sostener arriba en el marco',
         cantidad: '3 x 10-15 s',
+        material: ['marco'],
         tecnica: 'En la posición final del remo en el marco, quedarse quieto con los omóplatos juntos.',
       },
     ],
@@ -436,4 +589,5 @@ export const DESCANSO_ENTRE_TESTS = 120;
 export const LADOS = {
   mano: ['Mano izquierda', 'Mano derecha'],
   pierna: ['Pierna izquierda', 'Pierna derecha'],
+  lado: ['Lado izquierdo', 'Lado derecho'],
 };

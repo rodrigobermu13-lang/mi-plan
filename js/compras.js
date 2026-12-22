@@ -12,6 +12,8 @@ import { menuDelDia } from './menu.js';
 import { RECETAS } from './recetas.js';
 import { NECESITA } from './ingredientes.js';
 import { SEMANAS, sumarDias } from './plan.js';
+import { alimentosDeComida } from './porciones.js';
+import { necesidadesPorCosa, textoConCantidad } from './cantidades.js';
 
 export const LISTA_DE_COMPRAS = [
   {
@@ -194,8 +196,25 @@ export function recetasDeLaSemana(numero, cambios) {
 }
 
 // La lista armada para una semana
+// Lo que comés en la semana con tus porciones, por cosa de la lista
+export function necesidadesDeLaSemana(numero, cambios) {
+  const alimentos = {};
+  for (const fecha of diasDeLaSemana(numero)) {
+    for (const comida of menuDelDia(fecha, cambios)) alimentosDeComida(comida, alimentos);
+  }
+  return necesidadesPorCosa(alimentos);
+}
+
+// Le pone a cada cosa la cantidad de la semana (si se calcula con las porciones)
+function conCantidad(item, necesidades) {
+  const necesidad = necesidades[item.id];
+  const texto = textoConCantidad(item.id, necesidad);
+  return texto ? { ...item, texto, necesidad } : item;
+}
+
 export function listaDeLaSemana(numero, cambios) {
   const recetas = recetasDeLaSemana(numero, cambios);
+  const necesidades = necesidadesDeLaSemana(numero, cambios);
   const ingredientes = ingredientesDeLaSemana(recetas);
   const noHaceFalta = [];
   const categorias = LISTA_DE_COMPRAS.map((c) => ({
@@ -206,7 +225,8 @@ export function listaDeLaSemana(numero, cambios) {
         const falta = haceFaltaEnLaSemana(item.id, recetas, ingredientes);
         if (!falta) noHaceFalta.push(item);
         return falta;
-      }),
+      })
+      .map((item) => conCantidad(item, necesidades)),
   }));
   const panchos = recetas.has('panchos') ? recetas.get('panchos') : null;
   if (panchos) {
@@ -218,11 +238,11 @@ export function listaDeLaSemana(numero, cambios) {
   const extras = EXTRAS
     .map((extra) => ({ ...extra, recetas: extra.recetas.filter((r) => recetas.has(r)) }))
     .filter((extra) => extra.recetas.length)
-    .map((extra) => ({
+    .map((extra) => conCantidad({
       id: `extra-${extra.id}`,
       texto: extra.nombre,
       para: extra.recetas.map((r) => RECETAS[r].nombre).join(', '),
-    }));
+    }, necesidades));
   return { categorias, extras, panchos, noHaceFalta };
 }
 

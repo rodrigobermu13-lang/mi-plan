@@ -10,6 +10,7 @@
 import { actualizarDia, cajon } from './datos.js';
 import {
   CALENTAMIENTO, CIRCUITO, CUELLO, DESCANSO_ENTRE_TESTS, EJERCICIOS, LADOS, SESIONES_DE_EJERCICIOS, TESTS,
+  bloquesDelDia,
 } from './ejercicios.js';
 import { diaDelPlan, diasEntre } from './plan.js';
 
@@ -199,7 +200,7 @@ export function salteadosPorPausa(fecha) {
   const nombres = [];
   if (dia.test) TESTS.filter(testDeAntebrazos).forEach((t) => nombres.push(`Test: ${t.nombre.toLowerCase()}`));
   if (dia.sesion) {
-    SESIONES_DE_EJERCICIOS[dia.sesion].bloques.forEach((b) => b.ejercicios?.forEach((id) => {
+    bloquesDelDia(dia.sesion, fecha).forEach((b) => b.ejercicios?.forEach((id) => {
       if (EJERCICIOS[id].antebrazos) nombres.push(EJERCICIOS[id].nombre);
     }));
   }
@@ -212,9 +213,9 @@ export function salteadosPorPausa(fecha) {
 
 const descanso = (segundos, motivo) => ({ tipo: 'descanso', segundos, motivo });
 
-function pasosDeSesion(letra, fase, sinAntebrazos) {
+function pasosDeSesion(letra, fase, sinAntebrazos, fecha) {
   const pasos = [];
-  for (const bloque of SESIONES_DE_EJERCICIOS[letra].bloques) {
+  for (const bloque of bloquesDelDia(letra, fecha)) {
     if (bloque.tipo === 'circuito') {
       const rondas = fase === 'liviana' ? 2 : CIRCUITO.rondas;
       for (let ronda = 1; ronda <= rondas; ronda++) {
@@ -284,7 +285,7 @@ export function generarPasos(fecha, { sinAntebrazos = false } = {}) {
   }
   if (dia.sesion) {
     if (dia.test) pasos.push(descanso(DESCANSO_ENTRE_TESTS, 'Antes de la sesión'));
-    pasos.push(...pasosDeSesion(dia.sesion, dia.fase, sinAntebrazos));
+    pasos.push(...pasosDeSesion(dia.sesion, dia.fase, sinAntebrazos, dia.fecha));
   }
   pasos.push({ tipo: 'fin' });
   return numerar(ordenarDescansos(pasos));

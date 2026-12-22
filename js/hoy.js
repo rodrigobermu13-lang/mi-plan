@@ -7,6 +7,7 @@
 //   - El botón de recordatorios del calendario
 // =====================================================================
 
+import { META, nutrientesDelDia, textoNutrientes } from './porciones.js';
 import {
   FASES, FIN, HORARIOS, INICIO, SESIONES, TOTAL_DIAS, TOTAL_SEMANAS,
   colorDelDia, diaDelPlan, sumarDias, textoAFecha, tituloDelDia,
@@ -122,6 +123,13 @@ function textoVer(comida, cambio) {
   return comida.grupo === 'familia' ? 'Ver cómo armar el plato' : 'Ver receta';
 }
 
+// El total del día con tus porciones, comparado con la meta
+function lineaDeMeta(fecha) {
+  const dia = nutrientesDelDia(fecha);
+  if (!dia) return '';
+  return `<p class="linea-meta">🎯 Hoy: ${textoNutrientes(dia)}<span>Meta: ${META.calorias.toLocaleString('es-UY')} calorías · ${META.proteina} g de proteína por día, en promedio</span></p>`;
+}
+
 function listaDeComidas(fecha) {
   const registro = registroDelDia(fecha);
   const filas = menuDelDia(fecha).map((comida) => {
@@ -144,7 +152,8 @@ function listaDeComidas(fecha) {
   });
   return `
     <ul class="lista-comidas">${filas.join('')}</ul>
-    <p class="nota-chica">Media mañana, solo si hay hambre: 1 fruta.</p>`;
+    ${lineaDeMeta(fecha)}
+    <p class="nota-chica">Media mañana, solo si hay hambre: 1 fruta. Las porciones para vos están en cada receta.</p>`;
 }
 
 // ---------------------------------------------------------------------

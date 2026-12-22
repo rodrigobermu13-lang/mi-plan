@@ -10,6 +10,8 @@
 //   No se manda nada a internet desde la app: lo pegás vos.
 // =====================================================================
 
+import { META, PORCIONES, nutrientesDeComida, textoNutrientes } from './porciones.js';
+import { textoDelPerfil } from './cuerpo.js';
 import { GUIA_DEL_PLATO, RECETAS } from './recetas.js';
 import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
 import { FIN, INICIO, SESIONES, TOTAL_DIAS, diaDelPlan, sumarDias } from './plan.js';
@@ -137,10 +139,13 @@ export function mensajeParaClaude(fecha, tipo) {
   const lineas = [
     'Hola, Claude. Estoy siguiendo un plan de 8 semanas de comida casera y entrenamiento en casa con el peso del cuerpo (4 comidas por día).',
     `Hoy es ${fechaLarga(fecha).toLowerCase()}, día ${dia.numero} de ${TOTAL_DIAS}, ${textoDelEntreno(dia)}.`,
+    `Estoy bajando grasa para una competencia el 14 de febrero${textoDelPerfil()}. Mi meta es unas ${META.calorias.toLocaleString('es-UY')} calorías y ${META.proteina} g de proteína por día.`,
     '',
     `En el ${nombre} me tocaba: ${comida.texto}.`,
   ];
   if (recetasDelPlan.length) lineas.push('Lo que lleva según el plan:', ...recetasDelPlan);
+  const porciones = comida.recetas.filter((id) => PORCIONES[id]).map((id) => `- ${RECETAS[id].nombre}: ${PORCIONES[id].texto.join('; ')}.`);
+  if (porciones.length) lineas.push(`Mi porción (${textoNutrientes(nutrientesDeComida(comida))}):`, ...porciones);
   if (comida.grupo === 'familia') lineas.push(`Es comida en familia. La guía del plan para armar el plato: ${GUIA_DEL_PLATO.join(' ')}`);
   lineas.push('');
   if (cambio) {
@@ -159,7 +164,7 @@ export function mensajeParaClaude(fecha, tipo) {
   lineas.push('', 'El resto del día:', ...resto, '');
   lineas.push(
     'Te mando una foto del plato. Decime, corto y en criollo:',
-    '1. ¿Está bien para mi plan o se pasa mucho (o se queda corto)?',
+    '1. ¿Está bien para mi plan o se pasa mucho (o se queda corto)? Estimá las calorías y la proteína del plato.',
     '2. Si hace falta, ¿qué ajusto en lo que me queda del día para compensar? Sin saltear comidas: el plan no tiene ayunos.',
   );
   return lineas.join('\n');

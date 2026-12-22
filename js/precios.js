@@ -10,6 +10,7 @@
 
 import { FECHA_DE_PRECIOS, PRECIOS } from './precios-lista.js';
 import { cajon } from './datos.js';
+import { combinacionMasBarata, unidadesPara } from './cantidades.js';
 
 export { FECHA_DE_PRECIOS };
 
@@ -28,11 +29,21 @@ export const enOferta = (opcion) => opcion.precioLista != null && opcion.precioL
 const masBarata = (opciones) =>
   opciones.reduce((mejor, o) => (!mejor || costo(o) < costo(mejor) ? o : mejor), null);
 
-// Todo lo que se sabe de los precios de una cosa de la lista
-export function preciosDe(itemId) {
+// Todo lo que se sabe de los precios de una cosa de la lista.
+// "necesidad": cuánto hace falta esa semana con tus porciones (gramos,
+// huevos o ml); con eso se calcula cuántos paquetes de cada opción.
+export function preciosDe(itemId, necesidad) {
   const datos = PRECIOS[itemId];
   if (!datos) return null;
-  const opciones = datos.opciones.filter((o) => o.precio != null && o.precio > 0);
+  const opciones = datos.opciones
+    .filter((o) => o.precio != null && o.precio > 0)
+    .map((o) => (necesidad > 0 ? { ...o, unidades: unidadesPara(o, necesidad) } : o));
+  if (necesidad > 0) {
+    for (const s of Object.keys(SUPERS)) {
+      const combo = combinacionMasBarata(datos.opciones.filter((o) => o.super === s && o.precio > 0), necesidad);
+      if (combo && opciones.every((o) => o.super !== s || costo(o) > combo.precio)) opciones.push(combo);
+    }
+  }
   const bases = opciones.filter((o) => o.rol === 'base');
   const porSuper = {};
   // Lo más barato de cada súper; si no tiene lo del plan, su alternativa
@@ -93,8 +104,10 @@ export function totales(ids, { tachados = {}, economico = false } = {}) {
     total: 0, totalPlan: 0, enCarrito: 0, yaTenes: 0, opcional: 0, ahorroClon: 0, cosasClon: 0, sinPrecio: [],
     porSuper: Object.fromEntries(Object.keys(SUPERS).map((id) => [id, { total: 0, faltan: 0, conAlternativa: 0 }])),
   };
-  for (const id of ids) {
-    const p = preciosDe(id);
+  for (const cosa of ids) {
+    // cada cosa puede ser un id o { id, necesidad }
+    const id = typeof cosa === 'string' ? cosa : cosa.id;
+    const p = preciosDe(id, cosa.necesidad);
     if (!p?.mejor) {
       t.sinPrecio.push(id);
       continue;

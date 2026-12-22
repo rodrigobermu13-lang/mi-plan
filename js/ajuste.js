@@ -17,8 +17,7 @@ const AHORRO_MINIMO = 20; // no vale la pena cambiar una comida por menos
 
 export function costoDeLaSemana(numero, cambios, economico = true) {
   const { categorias, extras } = listaDeLaSemana(numero, cambios);
-  const ids = [...categorias.flatMap((c) => c.items), ...extras].map((i) => i.id);
-  return totales(ids, { economico }).total;
+  return totales([...categorias.flatMap((c) => c.items), ...extras], { economico }).total;
 }
 
 // Copia de los cambios con una comida cambiada (o vuelta al plan)
