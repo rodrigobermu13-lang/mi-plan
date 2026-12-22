@@ -16,6 +16,7 @@ import {
 } from './compras.js';
 import { abrirHoja, cerrarHoja, fechaCorta, mesCorto } from './util.js';
 import { dibujoComida } from './dibujos.js';
+import { aplicarAjuste, cambiosDeLaSemana, deshacerCambio, deshacerSemana, proponerAjuste } from './ajuste.js';
 import { botonesMedio, htmlMedio, tieneMedio } from './medios.js';
 import { creditoFoto, htmlFotoReal } from './fotos-reales.js';
 import {
@@ -369,7 +370,7 @@ function fechaPrecios() {
 // El total y el presupuesto
 // ---------------------------------------------------------------------
 
-function tarjetaTotal(ids, tachados) {
+function tarjetaTotal(ids, tachados, numero) {
   const { presupuesto, economico } = leerAjustes();
   const t = totales(ids, { tachados, economico });
   const diferencia = presupuesto - t.total;
@@ -390,6 +391,7 @@ function tarjetaTotal(ids, tachados) {
         <span class="interruptor-texto"><strong>Modo económico</strong><span>${economico ? `Contando la opción más barata (ahorrás ${pesos(t.totalPlan - t.total)})` : 'Contando lo que pide el plan'}</span></span>
         <span class="interruptor-boton" aria-hidden="true"></span>
       </button>
+      ${pasa ? `<button type="button" class="boton boton-primario boton-ajustar" data-accion="ajustar-presupuesto" data-semana="${numero}">✨ Ajustar a mi presupuesto</button>` : ''}
       <details class="desplegable total-detalle">
         <summary>Más detalle</summary>
         <ul class="total-lineas">
@@ -428,6 +430,68 @@ function bloqueCategoria({ id, emoji, nombre, filas, subtotal, hechos, total, no
       </summary>
       ${nota}
       <ul class="items lista-compras">${filas}</ul>
+    </details>`;
+}
+
+// ---------------------------------------------------------------------
+// Ajustar a tu presupuesto: cambia comidas de la semana por otras del plan
+// ---------------------------------------------------------------------
+
+let propuesta = null; // { numero, ...lo que devuelve proponerAjuste }
+
+function nombreDeComidaCambiada(c) {
+  return `${fechaCorta(c.fecha)} · ${NOMBRES_DE_COMIDA[c.tipo].toLowerCase()}`;
+}
+
+function htmlCambio(c, deshacer = false) {
+  return `
+    <li class="cambio-menu">
+      <span class="cambio-cuando">${nombreDeComidaCambiada(c)}</span>
+      <span class="cambio-antes">${c.antes}</span>
+      <span class="cambio-despues">→ ${c.despues}</span>
+      ${deshacer ? `<button type="button" class="boton boton-chico" data-accion="deshacer-cambio-menu" data-fecha="${c.fecha}" data-tipo="${c.tipo}">Volver a lo del plan</button>` : ''}
+    </li>`;
+}
+
+function hojaAjuste() {
+  return `<div class="contenido-ajuste">${contenidoAjuste()}</div>`;
+}
+
+function contenidoAjuste() {
+  const p = propuesta;
+  const { presupuesto } = leerAjustes();
+  if (!p) return '';
+  if (!p.pasos.length) {
+    return `
+      <p>${p.sinDias ? 'Esta semana ya pasó: no hay comidas para cambiar.' : 'No encontré comidas del plan que salgan más baratas para esta semana.'}</p>
+      ${p.faltaDespensa ? `<p class="nota-chica">Si ya tenés cosas de despensa (aceite, sal, especias...), marcalas con "Lo tengo": son ${pesos(p.faltaDespensa)} que no tendrías que gastar.</p>` : ''}
+      <button type="button" class="boton" data-accion="cerrar-ajuste">Entendido</button>`;
+  }
+  return `
+    <p>Cambio ${p.pasos.length} ${p.pasos.length === 1 ? 'comida' : 'comidas'} por otros platos <strong>del mismo plan</strong> que salen más baratos. Las porciones no cambian.</p>
+    <div class="ajuste-numeros">
+      <span><small>Ahora</small><s>${pesos(p.antes)}</s></span>
+      <span><small>Con los cambios</small><strong>${pesos(p.total)}</strong></span>
+    </div>
+    <p class="${p.alcanza ? 'ok' : 'aviso-ajuste'}">${p.alcanza
+      ? `Entrás en tus ${pesos(presupuesto)} y te sobran ${pesos(presupuesto - p.total)}.`
+      : `Todavía te pasás ${pesos(p.total - presupuesto)}.${p.faltaDespensa ? ` Si ya tenés cosas de despensa, marcalas con "Lo tengo" (son ${pesos(p.faltaDespensa)}).` : ''}`}</p>
+    <ul class="lista-cambios-menu">${p.pasos.map((c) => htmlCambio(c)).join('')}</ul>
+    <div class="fila-botones">
+      <button type="button" class="boton boton-primario" data-accion="aplicar-ajuste">Hacer los cambios</button>
+      <button type="button" class="boton" data-accion="cerrar-ajuste">Cancelar</button>
+    </div>
+    <p class="nota-chica">Los ves en Hoy y en Recetas. Podés volver a lo del plan cuando quieras.</p>`;
+}
+
+function tarjetaCambiosDeMenu(numero) {
+  const cambios = cambiosDeLaSemana(numero);
+  if (!cambios.length) return '';
+  return `
+    <details class="tarjeta desplegable-tarjeta tarjeta-cambios-menu">
+      <summary>🔄 ${cambios.length} ${cambios.length === 1 ? 'comida cambiada' : 'comidas cambiadas'} por tu presupuesto</summary>
+      <ul class="lista-cambios-menu">${cambios.map((c) => htmlCambio(c, true)).join('')}</ul>
+      <button type="button" class="boton boton-chico" data-accion="deshacer-semana-menu" data-semana="${numero}">Volver todo al menú del plan</button>
     </details>`;
 }
 
@@ -490,7 +554,8 @@ function seccionCompras(hoy) {
 
   return `
     <div class="fila-deslizable fila-semanas" role="group" aria-label="Semana">${chips.join('')}</div>
-    ${tarjetaTotal(todos.map((i) => i.id), tachados)}
+    ${tarjetaTotal(todos.map((i) => i.id), tachados, numero)}
+    ${tarjetaCambiosDeMenu(numero)}
     <div class="checklist lista-compras-caja ${hechos === paraComprar.length ? 'completo' : ''}">
       <div class="checklist-cabecera">
         <span><strong>Semana ${numero}</strong> · ${rangoDeSemana(semana)} · ${hechos} de ${paraComprar.length} en el carrito</span>
@@ -521,7 +586,10 @@ const SECCIONES = [
   { id: 'compras', nombre: 'Compras' },
 ];
 
+let ultimoHoy = null; // la fecha de hoy que recibió la pantalla
+
 export function pantallaRecetas(hoy) {
+  ultimoHoy = hoy;
   const pestanas = SECCIONES.map((s) => `
     <button type="button" class="segmento ${s.id === seccion ? 'activo' : ''}" data-accion="recetas-seccion" data-seccion="${s.id}" aria-pressed="${s.id === seccion}">${s.nombre}</button>`);
   const contenido = { recetas: seccionRecetas, casa: seccionEnCasa, compras: seccionCompras }[seccion](hoy);
@@ -602,6 +670,46 @@ export const acciones = {
   },
   'compras-precios'({ item, texto }) {
     abrirHoja(texto, () => hojaPrecios(item));
+  },
+  'ajustar-presupuesto'({ semana }) {
+    const numero = Number(semana);
+    const hoy = ultimoHoy;
+    const { categorias, extras } = listaDeLaSemana(numero);
+    const faltaDespensa = [...categorias.flatMap((c) => c.items), ...extras]
+      .map((i) => preciosDe(i.id))
+      .filter((p, n, todos) => p?.despensa && p.mejor && !p.opcional && todos.indexOf(p) === n)
+      .reduce((suma, p) => suma + costo(opcionElegida(p, true)), 0);
+    const yaMarcada = [...categorias.flatMap((c) => c.items), ...extras]
+      .filter((i) => preciosDe(i.id)?.despensa && loTengo(i.id))
+      .reduce((suma, i) => suma + costo(opcionElegida(preciosDe(i.id), true)), 0);
+    cambiarAjustes({ economico: true });
+    const ultimoDia = SEMANAS.find((s) => s.numero === numero).hasta;
+    propuesta = {
+      numero,
+      ...proponerAjuste(numero, leerAjustes().presupuesto, hoy),
+      faltaDespensa: Math.max(0, faltaDespensa - yaMarcada),
+      sinDias: ultimoDia < hoy,
+    };
+    abrirHoja('Ajustar a tu presupuesto', hojaAjuste);
+    return 'redibujar';
+  },
+  'aplicar-ajuste'() {
+    if (propuesta) aplicarAjuste(propuesta);
+    propuesta = null;
+    cerrarHoja();
+    return 'redibujar';
+  },
+  'cerrar-ajuste'() {
+    propuesta = null;
+    cerrarHoja();
+  },
+  'deshacer-cambio-menu'({ fecha, tipo }) {
+    deshacerCambio(fecha, tipo);
+    return 'redibujar';
+  },
+  'deshacer-semana-menu'({ semana }) {
+    deshacerSemana(Number(semana));
+    return 'redibujar';
   },
   'compras-destachar'({ semana }) {
     destacharSemana(Number(semana));

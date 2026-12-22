@@ -181,10 +181,10 @@ export function diasDeLaSemana(numero) {
 }
 
 // Las recetas que se usan en la semana, con el primer día en que aparecen
-export function recetasDeLaSemana(numero) {
+export function recetasDeLaSemana(numero, cambios) {
   const usos = new Map();
   for (const fecha of diasDeLaSemana(numero)) {
-    for (const comida of menuDelDia(fecha)) {
+    for (const comida of menuDelDia(fecha, cambios)) {
       for (const id of comida.recetas) {
         if (id !== 'guia-plato' && !usos.has(id)) usos.set(id, fecha);
       }
@@ -194,8 +194,8 @@ export function recetasDeLaSemana(numero) {
 }
 
 // La lista armada para una semana
-export function listaDeLaSemana(numero) {
-  const recetas = recetasDeLaSemana(numero);
+export function listaDeLaSemana(numero, cambios) {
+  const recetas = recetasDeLaSemana(numero, cambios);
   const ingredientes = ingredientesDeLaSemana(recetas);
   const noHaceFalta = [];
   const categorias = LISTA_DE_COMPRAS.map((c) => ({

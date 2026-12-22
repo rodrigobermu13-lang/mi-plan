@@ -10,6 +10,7 @@
 // =====================================================================
 
 import { HORARIOS, diaDelPlan, diasEntre, sumarDias } from './plan.js';
+import { cajon } from './datos.js';
 
 // Una comida: el texto que se muestra, las recetas que la forman y un
 // "grupo" para saber si dos comidas son "el mismo plato".
@@ -244,14 +245,48 @@ export function horaDeComida(tipo, dia) {
   return HORARIOS[tipo];
 }
 
-// Devuelve las 4 comidas del día, o null si la fecha está fuera del plan
-export function menuDelDia(fecha) {
+// ---------------------------------------------------------------------
+// Cambios por presupuesto: un almuerzo o una cena del plan cambiado por
+// otro plato del mismo plan (almuerzo por almuerzo, cena por cena).
+// Se guardan como { fecha: { almuerzo: clave } } y se pueden deshacer.
+// ---------------------------------------------------------------------
+
+export const claveDePlato = (plato) => plato.recetas.join('+');
+
+const PLATOS = { almuerzo: new Map(), cena: new Map() };
+for (const dia of PLANTILLA) {
+  for (const tipo of ['almuerzo', 'cena']) {
+    const plato = dia[tipo];
+    if (plato.grupo !== 'familia' && !plato.fiesta) PLATOS[tipo].set(claveDePlato(plato), plato);
+  }
+}
+
+// Los platos del plan que pueden ir en un almuerzo o en una cena
+export const platosPara = (tipo) => [...(PLATOS[tipo]?.values() || [])];
+
+const cajonDeCambios = cajon('mi-plan:menu-ajustes:v1', {});
+export const leerCambiosDeMenu = () => cajonDeCambios.leer();
+export const guardarCambiosDeMenu = (cambios) => cajonDeCambios.guardar(cambios);
+
+function menuOriginal(fecha) {
+  const menu = AGENDA_INICIAL[fecha];
+  if (menu) return menu;
+  const desde = diasEntre(INICIO_CICLOS, fecha);
+  return CICLOS[Math.floor(desde / 14)][desde % 14];
+}
+
+// Devuelve las 4 comidas del día, o null si la fecha está fuera del plan.
+// "cambios" sirve para probar un ajuste sin guardarlo.
+export function menuDelDia(fecha, cambios = leerCambiosDeMenu()) {
   const dia = diaDelPlan(fecha);
   if (!dia.enPlan) return null;
-  let menu = AGENDA_INICIAL[fecha];
-  if (!menu) {
-    const desde = diasEntre(INICIO_CICLOS, fecha);
-    menu = CICLOS[Math.floor(desde / 14)][desde % 14];
-  }
-  return TIPOS_DE_COMIDA.map((tipo) => ({ tipo, hora: horaDeComida(tipo, dia), ...menu[tipo] }));
+  const menu = menuOriginal(fecha);
+  return TIPOS_DE_COMIDA.map((tipo) => {
+    const clave = cambios[fecha]?.[tipo];
+    const nuevo = clave && PLATOS[tipo]?.get(clave);
+    if (nuevo && claveDePlato(nuevo) !== claveDePlato(menu[tipo])) {
+      return { tipo, hora: horaDeComida(tipo, dia), ...nuevo, porPresupuesto: true, enVezDe: menu[tipo].texto };
+    }
+    return { tipo, hora: horaDeComida(tipo, dia), ...menu[tipo] };
+  });
 }

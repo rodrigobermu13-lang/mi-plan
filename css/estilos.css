@@ -2019,3 +2019,27 @@ body.con-jugador { overflow: hidden; }
 .desplegable-tarjeta[open] > summary { margin-bottom: 8px; }
 .tarjeta-video.compacta .fila-botones { margin-top: 8px; flex-wrap: wrap; }
 .tarjeta-video.compacta .fila-botones .boton { min-height: 44px; padding: 6px 12px; font-size: 16px; }
+
+/* ---------- Ajustar a tu presupuesto ---------- */
+
+.boton-ajustar { width: 100%; margin-top: 12px; }
+.ajuste-numeros { display: flex; gap: 24px; margin: 12px 0; }
+.ajuste-numeros span { display: flex; flex-direction: column; }
+.ajuste-numeros small { color: var(--texto-2); font-size: 14px; }
+.ajuste-numeros s { color: var(--texto-2); font-size: 22px; }
+.ajuste-numeros strong { font-size: 28px; }
+.aviso-ajuste { color: var(--alerta); font-weight: 700; }
+.lista-cambios-menu { list-style: none; margin: 12px 0; padding: 0; }
+.cambio-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borde);
+}
+.cambio-menu .boton { align-self: flex-start; margin-top: 6px; }
+.cambio-cuando { font-size: 14px; color: var(--texto-2); text-transform: capitalize; }
+.cambio-antes { color: var(--texto-2); text-decoration: line-through; }
+.cambio-despues { font-weight: 700; }
+.tarjeta-cambios-menu { margin: 0 16px 16px; }
+.contenido-ajuste { padding: 0 16px 16px; }

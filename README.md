@@ -35,6 +35,7 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `.github/workflows/avisos.yml` | Los horarios de los avisos (en UTC, Uruguay + 3 h). |
 | `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
 | `js/precios.js` | Los precios de la lista de compras: lo más barato de cada súper, las alternativas y el total de la semana. |
+| `js/ajuste.js` | "Ajustar a mi presupuesto": cambia almuerzos o cenas de la semana por otros platos del plan más baratos hasta entrar en el presupuesto. |
 | `js/precios-lista.js` | Los precios de Ta-Ta y El Clon (lo arma solo `herramientas/precios.mjs`). |
 | `herramientas/precios.mjs` | Busca los precios en las páginas de Ta-Ta y El Clon. |
 | `herramientas/precios-elegidos.json` | Qué producto se eligió para cada cosa de la lista, y sus alternativas. |
@@ -71,6 +72,7 @@ para ver cómo se ve la app ese día. Aparece un aviso amarillo de "modo prueba"
 | `mi-plan:en-casa:v1` | Los ingredientes que marcaste en "¿Qué tengo en casa?". |
 | `mi-plan:compras:v1` | Lo que tachaste en la lista de compras de cada semana. |
 | `mi-plan:compras-ajustes:v1` | El presupuesto semanal (empieza en $ 3.000) y si el modo económico está prendido. |
+| `mi-plan:menu-ajustes:v1` | Las comidas que "Ajustar a mi presupuesto" cambió por otro plato del plan (`{ fecha: { almuerzo: "receta+receta" } }`). |
 | `mi-plan:despensa:v1` | Lo de despensa que marcaste como "Lo tengo" (no se suma al total). |
 | `mi-plan:cintura:v1` | Las medidas de cintura (centímetros por día). |
 

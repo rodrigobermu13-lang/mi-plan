@@ -135,6 +135,7 @@ function listaDeComidas(fecha) {
             <span class="comida-tipo">${NOMBRES_DE_COMIDA[comida.tipo]}</span>
             <span class="comida-nombre">${cambio ? escapar(nombreDelCambio(cambio)) : comida.texto}</span>
             ${cambio ? `<span class="comida-cambio">En vez de: ${comida.texto}</span>` : ''}
+            ${!cambio && comida.porPresupuesto ? `<span class="comida-cambio">💲 Cambiada por tu presupuesto</span>` : ''}
             <span class="comida-ver">${textoVer(comida, cambio)} ›</span>
           </span>
         </button>
