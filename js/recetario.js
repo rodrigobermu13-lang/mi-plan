@@ -40,6 +40,7 @@ const TIPOS = [
 ];
 
 const TIPO_CORTO = { desayuno: 'DESAYUNO', merienda: 'MERIENDA', plato: 'ALMUERZO / CENA' };
+const TIPO_TEXTO = { desayuno: 'Desayuno', merienda: 'Merienda', plato: 'Almuerzo o cena' };
 
 const ICONO_TILDE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>';
@@ -144,31 +145,27 @@ function proximasVeces(hoy) {
   return proximas;
 }
 
-function textoProxima(proxima, hoy) {
-  if (!proxima) return 'No vuelve a tocar en el plan';
-  const cuando = proxima.fecha === hoy ? 'Hoy' : fechaCorta(proxima.fecha);
-  return `Toca: ${cuando} · ${NOMBRES_DE_COMIDA[proxima.tipo].toLowerCase()}`;
-}
-
 const contarIngredientes = (receta) => receta.ingredientes
   .reduce((total, item) => total + (typeof item === 'string' ? 1 : item.items.length), 0);
 
 function tarjetaReceta(id, { proxima, hoy, puede = false, falta = null }) {
   const receta = RECETAS[id];
   const pasos = receta.pasos.length;
-  const detalle = `${contarIngredientes(receta)} ingredientes${pasos ? ` · ${pasos} ${pasos === 1 ? 'paso' : 'pasos'}` : ''}`;
+  // Una sola línea: el tipo y cuándo toca (o, si no se sabe, cuántos ingredientes)
+  const cuando = proxima === undefined
+    ? `${contarIngredientes(receta)} ingredientes${pasos ? ` · ${pasos} ${pasos === 1 ? 'paso' : 'pasos'}` : ''}`
+    : proxima ? `toca ${proxima.fecha === hoy ? 'hoy' : fechaCorta(proxima.fecha).toLowerCase()}` : 'no vuelve a tocar';
+  const detalle = `${TIPO_TEXTO[receta.tipo] ? `${TIPO_TEXTO[receta.tipo]} · ` : ''}${cuando}`;
   return `
     <li>
       <button type="button" class="tarjeta-receta" data-accion="ver-receta" data-receta="${id}">
         <span class="miniatura" style="--color:${colorDeReceta(receta)}">
           ${imagenDeReceta(id)}
-          ${puede ? '<span class="etiqueta etiqueta-ok">✓ Tenés todo</span>' : ''}
-          <span class="insignia">${TIPO_CORTO[receta.tipo]}</span>
         </span>
         <span class="tarjeta-receta-textos">
           <strong>${receta.nombre}</strong>
           ${falta ? `<span class="falta">Te falta: ${falta}</span>` : `<span>${detalle}</span>`}
-          ${proxima !== undefined ? `<span>${textoProxima(proxima, hoy)}</span>` : ''}
+          ${puede ? '<span class="tenes-todo">✓ Tenés todo</span>' : ''}
         </span>
       </button>
     </li>`;
@@ -192,21 +189,42 @@ function filaDeHoy(hoy) {
   return `<h2 class="titulo-seccion">Para hoy</h2><div class="fila-deslizable">${tarjetas.join('')}</div>`;
 }
 
+// Con "Todas": un bloque plegado por tipo, para no tener que bajar tanto
+const EMOJI_TIPO = { desayuno: '🥣', merienda: '🍎', plato: '🍽️' };
+const gruposAbiertos = new Set();
+document.addEventListener('toggle', (evento) => {
+  const tipo = evento.target?.dataset?.grupoRecetas;
+  if (!tipo) return;
+  if (evento.target.open) gruposAbiertos.add(tipo);
+  else gruposAbiertos.delete(tipo);
+}, true);
+
+function gruposDeRecetas(ids, filaDe) {
+  return TIPOS.filter((t) => t.id !== 'todas').map((t) => {
+    const delTipo = ids.filter((id) => RECETAS[id].tipo === t.id);
+    if (!delTipo.length) return '';
+    return `
+      <details class="tarjeta desplegable-tarjeta grupo-recetas" data-grupo-recetas="${t.id}" ${gruposAbiertos.has(t.id) ? 'open' : ''}>
+        <summary><span>${EMOJI_TIPO[t.id]} <strong>${t.nombre}</strong> <span class="chico">· ${delTipo.length}</span></span></summary>
+        <ul class="grilla-recetas">${delTipo.map(filaDe).join('')}</ul>
+      </details>`;
+  }).join('');
+}
+
 function seccionRecetas(hoy) {
   const proximas = proximasVeces(hoy);
   const { puede } = queSePuedeHacer(enCasa.leer());
   const ids = Object.keys(RECETAS)
     .filter((id) => RECETAS[id].tipo !== 'guia')
     .filter((id) => tipoElegido === 'todas' || RECETAS[id].tipo === tipoElegido);
+  const filaDe = (id) => tarjetaReceta(id, { proxima: proximas[id] || null, hoy, puede: puede.includes(id) });
   const chips = TIPOS.map((t) => `
     <button type="button" class="chip ${t.id === tipoElegido ? 'chip-activo' : ''}" data-accion="recetas-tipo" data-tipo="${t.id}" aria-pressed="${t.id === tipoElegido}">${t.nombre}</button>`);
   return `
     ${filaDeHoy(hoy)}
     <h2 class="titulo-seccion">Todas las recetas</h2>
     <div class="fila-chips" role="group" aria-label="Tipo de receta">${chips.join('')}</div>
-    <ul class="grilla-recetas">
-      ${ids.map((id) => tarjetaReceta(id, { proxima: proximas[id] || null, hoy, puede: puede.includes(id) })).join('')}
-    </ul>
+    ${tipoElegido === 'todas' ? gruposDeRecetas(ids, filaDe) : `<ul class="grilla-recetas">${ids.map(filaDe).join('')}</ul>`}
     ${tipoElegido === 'todas' || tipoElegido === 'plato' ? `
       <h2 class="titulo-seccion">Comidas en familia</h2>
       <button type="button" class="tarjeta tarjeta-guia" data-accion="ver-receta" data-receta="guia-plato">
@@ -608,7 +626,7 @@ export function pantallaRecetas(hoy) {
     <button type="button" class="segmento ${s.id === seccion ? 'activo' : ''}" data-accion="recetas-seccion" data-seccion="${s.id}" aria-pressed="${s.id === seccion}">${s.nombre}</button>`);
   const contenido = { recetas: seccionRecetas, casa: seccionEnCasa, compras: seccionCompras }[seccion](hoy);
   const subtitulo = {
-    recetas: 'Cantidades para 1 porción, salvo que diga otra cosa. Sin balanza: todo en medidas caseras.',
+    recetas: 'Para 1 porción, en medidas caseras.',
     casa: '¿Qué tengo en casa?',
     compras: 'Lista de compras semanal',
   }[seccion];

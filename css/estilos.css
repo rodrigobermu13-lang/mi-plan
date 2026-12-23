@@ -2066,3 +2066,23 @@ body.con-jugador { overflow: hidden; }
 .ritmo-lento, .ritmo-rapido { background: #3a3000; color: var(--alerta); }
 .form-cuerpo .campo .chico { display: block; margin-bottom: 4px; }
 .paso-detalle.sube { color: var(--ok); font-weight: 600; }
+
+/* ---------- Recetas en filas compactas (v17) ---------- */
+.grilla-recetas { grid-template-columns: 1fr; gap: 6px; }
+.tarjeta-receta { flex-direction: row; align-items: center; gap: 12px; padding: 6px; }
+.tarjeta-receta .miniatura { flex: none; width: 52px; aspect-ratio: 1; border-radius: 10px; }
+.tarjeta-receta .miniatura .insignia, .tarjeta-receta .miniatura .cartel-referencia { display: none; }
+.tarjeta-receta .emoji-grande { font-size: 26px; }
+.tarjeta-receta .miniatura .letra-grande { font-size: 30px; }
+.tarjeta-receta-textos { padding: 0; min-width: 0; gap: 2px; }
+.tarjeta-receta-textos strong { font-size: 16px; }
+.tarjeta-receta-textos span { font-size: 13px; }
+.tarjeta-receta-textos .tenes-todo { color: var(--ok); font-weight: 600; }
+
+/* ---------- Progreso más corto (v17) ---------- */
+.seccion-plegada > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.seccion-plegada + .seccion-plegada { margin-top: 10px; }
+.tarjeta-acciones .tabla-scroll { margin-bottom: 8px; }
+.grupo-recetas { margin: 10px 16px 0; }
+.grupo-recetas .grilla-recetas { margin: 0; }
+.grupo-recetas .tarjeta-receta { background: var(--superficie-2, rgba(255,255,255,0.05)); }

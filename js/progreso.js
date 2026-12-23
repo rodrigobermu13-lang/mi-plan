@@ -168,6 +168,8 @@ function tarjetaTest(test, fechas, resultados, hoy) {
     </article>`;
 }
 
+const NOMBRE_CORTO = { flexiones: 'Flexión', mochila: 'Mochila' };
+
 function tablaDeTests(fechas, resultados) {
   const filas = fechas.map((f) => {
     const celdas = TESTS.map((t) => {
@@ -178,15 +180,12 @@ function tablaDeTests(fechas, resultados) {
     return `<tr><th scope="row">${diaMes(f)}</th>${celdas.join('')}</tr>`;
   });
   return `
-    <details class="desplegable">
-      <summary>Ver todo como tabla</summary>
       <div class="tabla-scroll">
         <table class="tabla">
-          <thead><tr><th scope="col">Día</th>${TESTS.map((t) => `<th scope="col">${t.nombre.split(' ')[0]}</th>`).join('')}</tr></thead>
+          <thead><tr><th scope="col">Día</th>${TESTS.map((t) => `<th scope="col">${NOMBRE_CORTO[t.id] || t.nombre.split(' ')[0]}</th>`).join('')}</tr></thead>
           <tbody>${filas.join('')}</tbody>
         </table>
-      </div>
-    </details>`;
+      </div>`;
 }
 
 function seccionTests(hoy) {
@@ -198,15 +197,19 @@ function seccionTests(hoy) {
     const texto = futuro ? `${diaMes(f)}: todavía no` : `${hay ? 'Corregir' : 'Anotar'} el ${diaMes(f)}`;
     return `<button type="button" class="boton boton-chico" data-accion="progreso-editar-tests" data-fecha="${f}" ${futuro ? 'disabled' : ''}>${texto}</button>`;
   });
+  // Los gráficos aparecen recién cuando hay algún resultado
+  const hayDatos = TESTS.some((t) => fechas.some((f) => resultados[f]?.[t.id] != null));
   return `
     <h2 class="titulo-seccion">Tests</h2>
-    <p class="nota-chica arriba">Se anotan solos cuando hacés los tests en Entrenar. Si te equivocaste, corregilos acá.</p>
-    <div class="lista-tests">
-      ${TESTS.map((t) => tarjetaTest(t, fechas, resultados, hoy)).join('')}
-    </div>
     <div class="tarjeta tarjeta-acciones">
-      <div class="fila-botones envolver">${botones.join('')}</div>
       ${tablaDeTests(fechas, resultados)}
+      <p class="nota-chica">Se anotan solos al hacerlos en Entrenar. Si te equivocaste, corregilos acá.</p>
+      <div class="fila-botones envolver">${botones.join('')}</div>
+      ${hayDatos ? `
+        <details class="desplegable">
+          <summary>Ver los gráficos</summary>
+          <div class="lista-tests">${TESTS.map((t) => tarjetaTest(t, fechas, resultados, hoy)).join('')}</div>
+        </details>` : ''}
     </div>`;
 }
 
@@ -468,16 +471,17 @@ function seccionFotos(hoy) {
   else if (errorFotos) contenido = `<p class="error">${errorFotos}</p>`;
   else if (!fechas.length) contenido = '<p class="chico">Todavía no hay fotos.</p>';
 
+  const resumen = fechas.length ? `${fechas.length} ${fechas.length === 1 ? 'día' : 'días'} con fotos · la última el ${diaMes(fechas[0])}` : 'Todavía no hay fotos';
   return `
-    <h2 class="titulo-seccion">Fotos</h2>
-    <div class="tarjeta">
+    <details class="tarjeta desplegable-tarjeta seccion-plegada" data-plegable="fotos" ${abiertas.has('fotos') ? 'open' : ''}>
+      <summary><span>📷 <strong>Fotos</strong><br><span class="chico">${resumen}</span></span></summary>
       <p class="chico">Las fotos quedan solo en tu celular: no se suben a internet. Sacalas con la misma luz, la misma ropa y en el mismo lugar, así se pueden comparar. Sirve sacar unas al principio y otras el 14/2.</p>
       <p class="chico">Se guardan con la fecha de hoy (${diaMes(hoy)}).</p>
       <div class="fila-botones envolver">${botones.join('')}</div>
       <p class="chico" id="estado-foto" role="status"></p>
-      ${contenido}
+      ${fechas.length ? '' : contenido}
       ${grupos.join('')}
-    </div>`;
+    </details>`;
 }
 
 async function guardarFoto(archivo, tipo, hoy) {
@@ -545,8 +549,8 @@ function seccionCopia() {
       <a class="enlace-chico" href="${copia.url}" download="${copia.nombre}">Si no se abre, descargala acá</a>`
     : '<button type="button" class="boton boton-primario" data-accion="progreso-preparar-copia">💾 Preparar copia de seguridad</button>';
   return `
-    <h2 class="titulo-seccion">Copia de seguridad</h2>
-    <div class="tarjeta">
+    <details class="tarjeta desplegable-tarjeta seccion-plegada" data-plegable="copia" ${copia || mensajeCopia || abiertas.has('copia') ? 'open' : ''}>
+      <summary><span>💾 <strong>Copia de seguridad</strong><br><span class="chico">Guardá todo por si cambiás de celular</span></span></summary>
       <p class="chico">Todo lo que anotás queda solo en este celular. Si se borra Safari o cambiás de celular, se pierde. Hacé una copia de vez en cuando y guardala en Archivos (iCloud Drive). Ojo: la copia incluye tus fotos, no la compartas con nadie.</p>
       ${lista}
       <p class="chico" role="status">${mensajeCopia}</p>
@@ -554,7 +558,7 @@ function seccionCopia() {
         📥 Recuperar una copia
         <input type="file" accept="application/json,.json" class="visualmente-oculto" data-copia="recuperar">
       </label>
-    </div>`;
+    </details>`;
 }
 
 async function recuperarCopia(archivo) {
@@ -601,13 +605,14 @@ export function pantallaProgreso(hoy) {
   return `
     <section class="encabezado-dia">
       <h1 class="fecha-grande">Progreso</h1>
-      <p class="subtitulo">Cómo vas mejorando. Todo queda en tu celular.</p>
+      <p class="subtitulo">Todo queda solo en tu celular.</p>
     </section>
     ${seccionCuerpo(hoy)}
     <h2 class="titulo-seccion">Entrenamientos</h2>
     ${tarjetaEntrenos(hoy)}
     ${seccionComidas(hoy)}
     ${seccionTests(hoy)}
+    <h2 class="titulo-seccion">Más</h2>
     ${seccionFotos(hoy)}
     ${seccionCopia()}`;
 }
@@ -621,6 +626,15 @@ document.addEventListener('change', (evento) => {
   else if (entrada.dataset.copia) recuperarCopia(archivo);
   entrada.value = '';
 });
+
+// Las secciones plegadas quedan como las dejaste aunque se vuelva a dibujar la pantalla
+const abiertas = new Set();
+document.addEventListener('toggle', (evento) => {
+  const id = evento.target?.dataset?.plegable;
+  if (!id) return;
+  if (evento.target.open) abiertas.add(id);
+  else abiertas.delete(id);
+}, true);
 
 // Que "Enter" en un casillero no recargue la página
 document.addEventListener('submit', (evento) => {
