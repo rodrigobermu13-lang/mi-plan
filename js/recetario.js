@@ -105,7 +105,8 @@ function htmlPorcion(id) {
     </div>`;
 }
 
-export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
+// conTitulo: false cuando la hoja ya lleva el nombre de la receta arriba
+export function htmlReceta(id, color = colorDeReceta(RECETAS[id]), { conTitulo = true } = {}) {
   const receta = RECETAS[id];
   if (receta.tipo === 'guia') return htmlGuiaDelPlato();
   const base = receta.basadaEn ? RECETAS[receta.basadaEn] : null;
@@ -116,7 +117,7 @@ export function htmlReceta(id, color = colorDeReceta(RECETAS[id])) {
       </div>
       ${tieneMedio(`receta:${id}`) ? '' : creditoFoto(`receta:${id}`)}
       ${botonesMedio(`receta:${id}`, receta.nombre)}
-      <h3>${receta.nombre}</h3>
+      ${conTitulo ? `<h3>${receta.nombre}</h3>` : ''}
       ${receta.rinde ? `<p class="rinde">${receta.rinde}</p>` : ''}
       ${htmlPorcion(id)}
       ${htmlEnCasa(id)}
@@ -645,7 +646,7 @@ export function pantallaRecetas(hoy) {
 
 export const acciones = {
   'ver-receta'({ receta }) {
-    abrirHoja(RECETAS[receta].nombre, () => htmlReceta(receta));
+    abrirHoja(RECETAS[receta].nombre, () => htmlReceta(receta, undefined, { conTitulo: false }));
   },
   'recetas-seccion'({ seccion: nueva }) {
     seccion = nueva;
