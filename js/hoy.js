@@ -10,13 +10,16 @@
 import { META, nutrientesDelDia, textoNutrientes } from './porciones.js';
 import {
   FASES, FIN, HORARIOS, INICIO, SESIONES, TOTAL_DIAS, TOTAL_SEMANAS,
-  colorDelDia, diaDelPlan, sumarDias, textoAFecha, tituloDelDia,
+  colorDelDia, diaDelPlan, diasEntre, sumarDias, textoAFecha, tituloDelDia,
 } from './plan.js';
 import { NOMBRES_DE_COMIDA, menuDelDia } from './menu.js';
 import { tarjetaAvisos } from './avisos.js';
 import { COLOR_COMIDA, htmlReceta, imagenDeReceta } from './recetario.js';
 import { CUELLO } from './ejercicios.js';
 import { actualizarDia, registroDelDia } from './datos.js';
+import {
+  DIAS_ENTRE_MEDIDAS, leerMedidas, leerPerfil, pedirAnotarMedida, perfilCompleto, porcentajeDeGrasa,
+} from './cuerpo.js';
 import { avisosPendientes } from './entrenos.js';
 import {
   AGUA_MAXIMO, AGUA_MINIMO, estadoDelDia, itemHecho, itemsDelDia, rachaActual, resumenDeRachas,
@@ -518,6 +521,58 @@ function seccionAjustes() {
 // La pantalla completa
 // ---------------------------------------------------------------------
 
+// ---------------------------------------------------------------------
+// La competencia y las medidas
+// ---------------------------------------------------------------------
+
+function cuentaRegresiva(fecha) {
+  const faltan = diasEntre(fecha, FIN);
+  if (faltan < 0) return '';
+  const texto = faltan === 0 ? '🏁 ¡Hoy es la competencia!' : `🏁 Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'} para la competencia (14/2)`;
+  return `<p class="cuenta-regresiva">${texto}</p>`;
+}
+
+const conComa = (n, decimales = 1) => String(Math.round(n * 10 ** decimales) / 10 ** decimales).replace('.', ',');
+
+// "Hoy toca medirte" o, si ya te mediste, cómo venís
+function tarjetaMedida(fecha) {
+  const medidas = leerMedidas().filter((m) => m.fecha <= fecha);
+  const ultima = medidas[medidas.length - 1];
+  const dias = ultima ? diasEntre(ultima.fecha, fecha) : null;
+  const boton = (texto) => `<button type="button" class="boton boton-chico" data-accion="ir-a-medir">${texto}</button>`;
+  if (!ultima) {
+    return `
+      <div class="tarjeta tarjeta-medida toca">
+        <p><strong>📏 Tomá tu primera medida</strong><br><span class="chico">Peso, cintura y cuello: tu punto de partida. A la mañana, en ayunas.</span></p>
+        ${boton(perfilCompleto() ? 'Medirme' : 'Empezar')}
+      </div>`;
+  }
+  const perfil = leerPerfil();
+  const primera = medidas[0];
+  const grasa = porcentajeDeGrasa(ultima, perfil);
+  const grasaInicial = porcentajeDeGrasa(primera, perfil);
+  const partes = [];
+  if (grasa != null) {
+    partes.push(`Grasa <strong>${conComa(grasa)} %</strong>${grasaInicial != null && primera !== ultima ? ` (${grasa <= grasaInicial ? '−' : '+'}${conComa(Math.abs(grasa - grasaInicial))})` : ''}`);
+  }
+  const pesos = medidas.filter((m) => m.peso);
+  if (pesos.length >= 2) {
+    const cambio = pesos[pesos.length - 1].peso - pesos[0].peso;
+    partes.push(`${cambio <= 0 ? '−' : '+'}${conComa(Math.abs(cambio))} kg desde el inicio`);
+  } else if (ultima.peso) {
+    partes.push(`${conComa(ultima.peso)} kg`);
+  }
+  const toca = dias >= DIAS_ENTRE_MEDIDAS;
+  const cuando = toca
+    ? `Hoy toca medirte: la última fue ${dias === 1 ? 'ayer' : `hace ${dias} días`}.`
+    : `Próxima medida: ${fechaCorta(sumarDias(ultima.fecha, DIAS_ENTRE_MEDIDAS)).toLowerCase()}.`;
+  return `
+    <div class="tarjeta tarjeta-medida ${toca ? 'toca' : ''}">
+      <p>${partes.length ? `${partes.join(' · ')}<br>` : ''}<span class="chico">${toca ? '📏 ' : ''}${cuando}</span></p>
+      ${toca ? boton('Medirme') : ''}
+    </div>`;
+}
+
 export function pantallaHoy(fecha) {
   const dia = diaDelPlan(fecha);
 
@@ -548,8 +603,10 @@ export function pantallaHoy(fecha) {
     <section class="encabezado-dia">
       <h1 class="fecha-grande">${fechaLarga(fecha)}</h1>
       <p class="subtitulo">Día ${dia.numero} de ${TOTAL_DIAS} · Semana ${dia.semana} de ${TOTAL_SEMANAS}</p>
+      ${cuentaRegresiva(fecha)}
     </section>
     ${avisoDeDolor(fecha)}
+    ${tarjetaMedida(fecha)}
     <h2 class="titulo-seccion">Te toca hoy</h2>
     ${tarjetaDelDia(dia, '#entrenar', true)}
     ${tarjetaInstalar()}
@@ -569,6 +626,10 @@ export function pantallaHoy(fecha) {
 // ---------------------------------------------------------------------
 
 export const acciones = {
+  'ir-a-medir'() {
+    pedirAnotarMedida();
+    location.hash = '#progreso';
+  },
   marcar({ fecha, item }) {
     const registro = registroDelDia(fecha);
     actualizarDia(fecha, { [item]: !registro[item] });

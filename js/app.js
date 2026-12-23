@@ -16,7 +16,7 @@ import { acciones as accionesMedios, alCambiarMedios, cargarMedios } from './med
 import { acciones as accionesProgreso, alActualizar, pantallaProgreso, usarHoy } from './progreso.js';
 import { fechaLarga, refrescarHoja } from './util.js';
 
-const VERSION_APP = '17';
+const VERSION_APP = '18';
 
 const contenido = document.getElementById('contenido');
 const avisoPrueba = document.getElementById('aviso-prueba');

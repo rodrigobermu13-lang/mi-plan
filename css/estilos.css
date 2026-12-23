@@ -2086,3 +2086,11 @@ body.con-jugador { overflow: hidden; }
 .grupo-recetas { margin: 10px 16px 0; }
 .grupo-recetas .grilla-recetas { margin: 0; }
 .grupo-recetas .tarjeta-receta { background: var(--superficie-2, rgba(255,255,255,0.05)); }
+
+/* ---------- Competencia y medidas en Hoy (v18) ---------- */
+.cuenta-regresiva { margin: 6px 0 0; color: var(--texto-2); font-size: 15px; }
+.cuenta-regresiva strong { color: var(--texto); }
+.tarjeta-medida { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tarjeta-medida p { margin: 0; }
+.tarjeta-medida .boton { flex: none; }
+.tarjeta-medida.toca { border: 1px solid var(--acento, #ff5a4e); }

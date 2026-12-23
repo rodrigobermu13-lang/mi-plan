@@ -13,6 +13,9 @@ export const AGUA_MINIMO = 6;
 export const AGUA_MAXIMO = 8;
 
 // La lista de cosas para tildar en un día del plan
+// Desde cuándo se suma "caminar todos los días" (los días de antes no cambian)
+const MOVERSE_DESDE = '2026-12-24';
+
 export function itemsDelDia(fecha) {
   const dia = diaDelPlan(fecha);
   if (!dia.enPlan) return [];
@@ -35,7 +38,14 @@ export function itemsDelDia(fecha) {
     else if (dia.test) nombre = 'Test';
     items.push({ id: 'entreno', emoji: '🏋️', nombre, hora: HORARIOS.entrenamiento, detalle: 'Primero el calentamiento de 4 minutos' });
   } else if (dia.caminata) {
-    items.push({ id: 'entreno', emoji: '🚶', nombre: 'Caminata', detalle: 'Día de descanso: caminata tranquila', orden: HORARIOS.entrenamiento });
+    const detalle = fecha >= MOVERSE_DESDE ? 'Día de descanso: 40 minutos a paso ligero (unos 8.000 pasos)' : 'Día de descanso: caminata tranquila';
+    items.push({ id: 'entreno', emoji: '🚶', nombre: 'Caminata', detalle, orden: HORARIOS.entrenamiento });
+  }
+
+  // Moverse todos los días: es lo que más ayuda a bajar grasa sin pasar hambre.
+  // Los días que entrenás (y el feriado sin caminata), 30 minutos caminando.
+  if (fecha >= MOVERSE_DESDE && !dia.caminata) {
+    items.push({ id: 'pasos', emoji: '🚶', nombre: 'Caminar 30 minutos', detalle: 'Cuando puedas, de una o en partes (unos 6.000 pasos)', orden: '14:00' });
   }
 
   // Ordenados por hora; el agua va siempre primero

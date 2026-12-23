@@ -38,6 +38,18 @@ export function guardarMedida(fecha, datos) {
   medidas.guardar(todo);
 }
 
+// Desde Hoy se puede pedir que Progreso abra "Anotar una medida"
+let anotarPedido = false;
+export const pedirAnotarMedida = () => { anotarPedido = true; };
+export function anotarFuePedido() {
+  const pedido = anotarPedido;
+  anotarPedido = false;
+  return pedido;
+}
+
+// Cada cuántos días conviene medirse
+export const DIAS_ENTRE_MEDIDAS = 7;
+
 export function borrarMedida(fecha) {
   const todo = medidas.leer();
   delete todo[fecha];

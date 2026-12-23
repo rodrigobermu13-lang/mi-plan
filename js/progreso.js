@@ -9,7 +9,7 @@
 // =====================================================================
 
 import {
-  CONSEJOS, borrarMedida, guardarMedida, guardarPerfil, leerMedidas, leerPerfil, perfilCompleto, porcentajeDeGrasa, ritmo,
+  CONSEJOS, anotarFuePedido, borrarMedida, guardarMedida, guardarPerfil, leerMedidas, leerPerfil, perfilCompleto, porcentajeDeGrasa, ritmo,
 } from './cuerpo.js';
 import { registroDelDia } from './datos.js';
 import { TESTS } from './ejercicios.js';
@@ -344,6 +344,14 @@ let editandoPerfil = false;
 
 function seccionCuerpo(hoy) {
   const p = leerPerfil();
+  const pedido = anotarFuePedido(); // viene de "Medirme" en Hoy
+  if (pedido) {
+    abiertas.add('medida');
+    setTimeout(() => {
+      const lugar = document.querySelector('.desplegable-medida') || document.querySelector('.form-perfil, .form-cuerpo');
+      lugar?.scrollIntoView({ block: 'center' });
+    }, 50);
+  }
   if (!perfilCompleto(p) || editandoPerfil) {
     return `
       <h2 class="titulo-seccion">Cuerpo</h2>
@@ -387,7 +395,7 @@ function seccionCuerpo(hoy) {
       ${consejo}
       ${grasas.length >= 2 ? graficoLinea(grasas, { nombre: 'Grasa en %', unidad: '%' }) : ''}
       ${pesos.length >= 2 ? graficoLinea(pesos, { nombre: 'Peso en kg', unidad: 'kg' }) : ''}
-      <details class="desplegable" ${todas.length ? '' : 'open'}>
+      <details class="desplegable desplegable-medida" data-plegable="medida" ${!todas.length || abiertas.has('medida') ? 'open' : ''}>
         <summary>Anotar una medida</summary>
         <form class="form-progreso form-cuerpo">
           ${campoMedida('cuerpo-peso', 'Peso', '', '84', 'kg')}
@@ -728,6 +736,7 @@ export const acciones = {
       return null;
     }
     guardarMedida(fecha, datos);
+    abiertas.delete('medida');
     return 'redibujar';
   },
 
