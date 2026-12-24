@@ -75,8 +75,8 @@ export function tarjetaAvisos() {
   } else {
     const ya = estadoGuardado.leer().activados;
     contenido = `
-      <p>Te llegan avisos en el iPhone a la hora de cada comida, de entrenar, del cuello y de dormir. Son gratis: los manda GitHub.</p>
-      <p class="chico">Ojo: GitHub a veces se atrasa unos minutos (por eso salen 5 minutos antes). Los recordatorios del calendario siguen siendo el respaldo más seguro.</p>
+      <p>Te llegan avisos en el iPhone a la hora de cada comida, de entrenar, del cuello y de dormir. Son gratis: los manda GitHub cuando cron-job.org le avisa la hora (está explicado en el README).</p>
+      <p class="chico">Los recordatorios del calendario siguen siendo el respaldo más seguro: suenan aunque no haya internet.</p>
       ${ya ? `<p class="chico">Ya los activaste el ${ya.slice(8, 10)}/${ya.slice(5, 7)}. Si dejaron de llegar, tocá el botón para sacar un código nuevo.</p>` : ''}
       <button type="button" class="boton boton-primario" data-accion="activar-avisos" ${ocupado ? 'disabled' : ''}>🔔 ${ya ? 'Sacar un código nuevo' : 'Activar avisos'}</button>`;
   }

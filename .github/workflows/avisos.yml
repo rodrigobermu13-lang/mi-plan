@@ -1,22 +1,15 @@
 # Avisos (notificaciones) de Mi Plan
 #
-# GitHub corre esto solo, en los horarios de abajo (en UTC: Uruguay + 3 horas).
-# Cada aviso sale 5 minutos antes de la hora, porque GitHub a veces se atrasa.
+# Los dispara cron-job.org a la hora exacta, llamando a la API de GitHub
+# (workflow_dispatch) con el aviso que toca. Los pasos están en el README,
+# en "Avisos a horario con cron-job.org".
+# Antes los corría GitHub solo (schedule), pero llegaban 4 a 7 horas tarde.
 # Para probar: pestaña Actions → Avisos → Run workflow.
 # Necesita el secreto AVISOS (el código que te da la app).
 
 name: Avisos
 
 on:
-  schedule:
-    - cron: '25 8 * * *'    # 05:25 desayuno
-    - cron: '25 15 * * *'   # 12:25 almuerzo
-    - cron: '25 19 * * *'   # 16:25 merienda
-    - cron: '55 20 * * *'   # 17:55 entrenamiento (solo días que entrenás)
-    - cron: '55 21 * * *'   # 18:55 cena (días de descanso)
-    - cron: '45 22 * * *'   # 19:45 cena (días que entrenás)
-    - cron: '55 22 * * *'   # 19:55 cuello y columna
-    - cron: '25 23 * * *'   # 20:25 a dormir
   workflow_dispatch:
     inputs:
       aviso:

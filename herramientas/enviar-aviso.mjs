@@ -1,22 +1,25 @@
 // =====================================================================
 // enviar-aviso.mjs — Manda un aviso (notificación) a tu iPhone
 //
-// No lo corrés vos: lo corre GitHub Actions solo, en los horarios de
-// .github/workflows/avisos.yml. Usa el secreto AVISOS, que es el código
-// que te da la app (en Hoy → Avisos en el celular → Copiar código).
+// No lo corrés vos: lo corre GitHub Actions (.github/workflows/avisos.yml)
+// cuando cron-job.org lo dispara a la hora de cada aviso. Usa el secreto
+// AVISOS, que es el código que te da la app (Hoy → Avisos en el celular).
+// Los días que no corresponde (por ejemplo, el aviso de entrenar en un día
+// de descanso), no manda nada.
 //
 // Variables que recibe:
 //   AVISOS        el código de la app (secreto)
-//   HORARIO       el horario que disparó el aviso (github.event.schedule)
-//   AVISO_MANUAL  para probar a mano desde GitHub (ej: "prueba", "almuerzo")
+//   AVISO_MANUAL  qué aviso mandar (ej: "desayuno", "cena-entreno", "prueba")
+//   HORARIO       (de antes) el horario de GitHub que lo disparó
 //   SOLO_MOSTRAR  si es "1", no manda nada: solo muestra qué mandaría
 // =====================================================================
 
 import { HORARIOS, SESIONES, ZONA_HORARIA, diaDelPlan } from '../js/plan.js';
 import { menuDelDia } from '../js/menu.js';
 
-// Horario de GitHub (UTC) → aviso. Uruguay es UTC-3 todo el año.
-// Cada aviso sale 5 minutos antes, porque GitHub a veces se atrasa.
+// Los avisos y su hora en Uruguay (5 minutos antes de cada cosa).
+// Son los horarios que se cargan en cron-job.org. La clave es el horario
+// en UTC que se usaba antes con GitHub (Uruguay es UTC-3 todo el año).
 export const HORARIOS_DE_AVISOS = {
   '25 8 * * *': 'desayuno', // 05:25
   '25 15 * * *': 'almuerzo', // 12:25

@@ -35,7 +35,7 @@ del 20 de diciembre de 2026 al 14 de febrero de 2027.
 | `fotos/` | Las fotos reales y `CREDITOS.md` con el autor de cada una. |
 | `js/avisos.js` | Activa los avisos en el iPhone y arma el código para GitHub. |
 | `herramientas/enviar-aviso.mjs` | Lo corre GitHub para mandar cada aviso (no lo corrés vos). |
-| `.github/workflows/avisos.yml` | Los horarios de los avisos (en UTC, Uruguay + 3 h). |
+| `.github/workflows/avisos.yml` | Manda un aviso cuando lo dispara cron-job.org (o a mano, para probar). |
 | `js/ingredientes.js` | Qué ingredientes necesita cada receta, para el filtro "¿Qué tengo en casa?". |
 | `js/precios.js` | Los precios de la lista de compras: lo más barato de cada súper, las alternativas y el total de la semana. |
 | `js/ajuste.js` | "Ajustar a mi presupuesto": cambia almuerzos o cenas de la semana por otros platos del plan más baratos hasta entrar en el presupuesto. |
@@ -140,5 +140,46 @@ El Clon no vende frescos (carne, lácteos, verdura, fruta): de ahí sale solo el
 1. En el iPhone, con la app abierta desde el ícono: Hoy → **Avisos en el celular** → **Activar avisos** → permitir.
 2. Copiar el código y pegarlo en GitHub: Settings → Secrets and variables → Actions → New repository secret, con el nombre `AVISOS`.
 3. Probar: Actions → Avisos → Run workflow.
+4. Que salgan a la hora: cron-job.org (abajo).
 
-GitHub Actions es gratis en repositorios públicos. Los horarios de GitHub pueden atrasarse unos minutos, por eso cada aviso sale 5 minutos antes. Si el repositorio pasa 60 días sin cambios, GitHub pausa los horarios: se reactivan desde la pestaña Actions.
+GitHub Actions es gratis en repositorios públicos.
+
+### Avisos a horario con cron-job.org
+
+Los horarios propios de GitHub (`schedule`) llegaban 4 a 7 horas tarde, así que
+ahora los dispara cron-job.org (gratis) a la hora exacta: llama a la API de
+GitHub y el aviso sale en un minuto, más o menos.
+
+1. **La llave de GitHub** (una sola vez): github.com → foto → Settings →
+   Developer settings → Personal access tokens → **Fine-grained tokens** →
+   Generate new token. Nombre: `cron-job avisos`. Vencimiento: después del
+   14/2. Repository access: **Only select repositories** → `mi-plan`.
+   Permissions → Repository permissions → **Actions: Read and write**.
+   Copiar la llave (empieza con `github_pat_`): no se vuelve a mostrar.
+2. **cron-job.org**: crear cuenta. En Settings, la zona horaria
+   `America/Montevideo`.
+3. **Un cronjob por aviso** (Create cronjob):
+   - URL: `https://api.github.com/repos/rodrigobermu13-lang/mi-plan/actions/workflows/avisos.yml/dispatches`
+   - Execution schedule: todos los días a la hora de la tabla.
+   - Advanced → Request method: **POST**.
+   - Headers: `Authorization` = `Bearer` + espacio + la llave;
+     `Accept` = `application/vnd.github+json`;
+     `X-GitHub-Api-Version` = `2022-11-28`;
+     `Content-Type` = `application/json`.
+   - Request body: `{"ref":"main","inputs":{"aviso":"desayuno"}}` (cambiando el aviso).
+   - GitHub responde **204** si salió bien.
+
+| Hora (Uruguay) | aviso |
+| --- | --- |
+| 05:25 | `desayuno` |
+| 12:25 | `almuerzo` |
+| 16:25 | `merienda` |
+| 17:55 | `entrenamiento` |
+| 18:55 | `cena-descanso` |
+| 19:45 | `cena-entreno` |
+| 19:55 | `cuello` |
+| 20:25 | `dormir` |
+
+Se cargan todos los días: los que no corresponden (entrenar o la cena de
+entreno en un día de descanso, y al revés) no mandan nada. La llave solo
+puede disparar las Actions de este repositorio: no la compartas igual.
